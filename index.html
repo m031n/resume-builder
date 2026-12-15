@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lorem Ipsum — Resume</title>
+<meta name="description" content="A one-page A4 resume.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&amp;family=Mozilla+Text:wght@700&amp;display=swap" rel="stylesheet">
+<!-- Color picker: Coloris by mdbassit (MIT) — https://github.com/mdbassit/Coloris -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@v0.26.0/dist/coloris.min.css">
+<script src="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@v0.26.0/dist/coloris.min.js"></script>
+<style>
+  /* ============================================================
+     Resume sheet — mirrors Figma frame "A4 - 2" (595 × 842).
+     1 Figma px = 1pt, so the page is exactly A4 when printed.
+     ============================================================ */
+  :root {
+    --ink: #000000;
+    --grey: #808080;
+    --rule: #e1e1e1;
+    --desk: #eceef1;
+    --ui: system-ui, -apple-system, "Segoe UI", sans-serif;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { background: var(--desk); min-width: calc(595pt + 300px); }
+  a { color: inherit; text-decoration: none; }
+
+  .desk { padding: 92px 150px 64px; display: flex; justify-content: center; }
+
+  /* Versions sidebar */
+  .versions {
+    position: fixed; top: 60px; left: 0; bottom: 0; width: 248px; z-index: 15; display: none; flex-direction: column;
+    font: 400 13px/1.45 var(--ui); color: #1f2328; background: #f7f8fa; border-right: 1px solid #e3e5e8;
+  }
+  body.show-versions { min-width: calc(595pt + 300px + 248px); }
+  body.show-versions .versions { display: flex; }
+  body.show-versions .desk { margin-left: 248px; }
+  .vhead { display: flex; align-items: center; justify-content: space-between; padding: 16px 10px 10px 16px; }
+  .vhead h2 { font: 600 11px/1 var(--ui); letter-spacing: .06em; text-transform: uppercase; color: #6a737d; }
+  .vhead .btn { height: 28px; padding: 0 10px; font-size: 12px; gap: 4px; }
+  .vhead .btn svg { width: 13px; height: 13px; }
+  .vlist { list-style: none; overflow: auto; flex: 1; padding: 0 8px 8px; }
+  .vrow { position: relative; border-radius: 8px; margin-bottom: 2px; }
+  .vrow:hover { background: #eef0f3; }
+  .vrow.is-active { background: #fff; box-shadow: 0 0 0 1px #e3e5e8, 0 1px 2px rgba(0,0,0,.05); }
+  .vpick { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 8px 12px 8px 14px; cursor: pointer; color: inherit; font: inherit; border-radius: 8px; }
+  .vrow:hover .vpick, .vrow:focus-within .vpick { padding-right: 86px; }
+  .vpick:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .vname { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .vmeta { display: block; font-size: 12px; color: #636b75; white-space: nowrap; }
+  .vacts { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: flex; gap: 1px; opacity: 0; transition: opacity .12s ease-out; }
+  .vrow:hover .vacts, .vrow:focus-within .vacts { opacity: 1; }
+  .vacts button { width: 26px; height: 26px; display: grid; place-items: center; border: 0; background: none; border-radius: 6px; color: #57606a; cursor: pointer; }
+  .vacts button:hover { background: #e3e6ea; color: #1f2328; }
+  .vacts button.danger:hover { color: #b42318; background: #fef3f2; }
+  .vacts button:disabled { opacity: .3; pointer-events: none; }
+  .vacts svg { width: 14px; height: 14px; }
+  .vrename { display: block; width: 100%; height: 28px; margin: -3px 0 1px -6px; padding: 0 6px; font: 500 13px var(--ui); color: #1f2328; border: 1px solid var(--accent); border-radius: 6px; outline: none; box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+  .vnote { padding: 12px 16px 16px; font-size: 12px; line-height: 1.5; color: #636b75; border-top: 1px solid #e3e5e8; }
+  .vtoggle[aria-pressed="true"] { background: #f0f1f3; }
+  .vtoggle span { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+
+  .sheet {
+    position: relative; width: 595pt; min-height: 842pt; padding: var(--pad-t, 24pt) var(--pad-r, 24pt) var(--pad-b, 24pt) var(--pad-l, 24pt); background: #fff;
+    font-family: "Manrope", sans-serif; font-weight: 500; font-size: 8pt; line-height: normal; color: var(--ink);
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 32px rgba(0,0,0,.08);
+  }
+  .page-content { display: flex; flex-direction: column; }
+
+  /* Header: 8-col grid, 32pt gutter; main spans 6, contacts sit in col 7 */
+  .hdr {
+    position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: 32pt; row-gap: 8pt; padding-bottom: 16pt;
+  }
+  .hdr-main { grid-column: 1 / span 6; align-self: start; display: flex; flex-direction: column; gap: 8pt; }
+  .hdr-id { display: flex; flex-direction: column; gap: 2pt; white-space: nowrap; }
+  .name { font-family: "Mozilla Text", "Manrope", sans-serif; font-weight: 700; font-size: 28pt; line-height: 28pt; color: var(--ink); }
+  .role { font-weight: 500; font-size: 13pt; line-height: 16pt; letter-spacing: .65pt; color: var(--grey); }
+  .summary { font-weight: 500; font-size: 9pt; line-height: 12pt; color: var(--ink); }
+  .hdr-contacts {
+    grid-column: 7; justify-self: start; align-self: stretch;
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; white-space: nowrap;
+  }
+  .contact { position: relative; display: flex; align-items: center; gap: 2pt; font-weight: 400; font-size: 9pt; line-height: 12pt; height: 12pt; color: var(--grey); }
+  .contact svg { width: 12pt; height: 12pt; flex: none; display: block; }
+  a.contact:hover .c-label, a.link-tag:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+  /* Sections */
+  .sec { position: relative; border-top: 1pt solid var(--rule); padding: 8pt 0 12pt; display: flex; flex-direction: column; gap: 4pt; }
+  .sec-title { font-weight: 700; font-size: 9pt; line-height: 12pt; letter-spacing: .9pt; text-transform: uppercase; color: var(--grey); }
+  .entries { display: flex; flex-direction: column; gap: 12pt; }
+  .entry { position: relative; display: flex; flex-direction: column; gap: 4pt; }
+  .entry-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12pt; white-space: nowrap; line-height: normal; }
+  .entry-id { display: flex; flex-direction: column; justify-content: center; }
+  /* Optional logo — Figma "logo": 26×26, 4pt padding, 4pt radius, 8pt gap; image keeps its aspect ratio */
+  .entry-head.has-logo { justify-content: flex-start; align-items: baseline; gap: 8pt; }
+  .entry-head .logo { align-self: flex-start; } /* out of baseline alignment: the date always sits on the title's baseline */
+  .entry-head.has-logo .entry-id { flex: 1 0 0; min-width: 0; }
+  .logo { flex: none; width: 26pt; height: 26pt; padding: 4pt; border-radius: 4pt; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #f2f2f2; }
+  .logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  body.editing .entry-head .logo { cursor: pointer; transition: box-shadow .12s ease-out; }
+  body.editing .entry-head .logo:hover, body.editing .entry-head .logo:focus-visible { outline: none; box-shadow: 0 0 0 1.5px var(--accent); }
+  .logo.is-missing { background: #f2f2f2; }
+  body.editing .logo.is-missing { background: transparent; color: #9aa1ab; outline: 1px dashed #b9c0cc; outline-offset: -1px; }
+  body.editing .logo.is-missing svg { width: 12pt; height: 12pt; }
+  body.editing .logo.is-missing:hover { color: var(--accent); outline-color: var(--accent); box-shadow: none; }
+  .entry-title { font-weight: 700; font-size: 10pt; line-height: 14pt; color: var(--ink); }
+  .entry-org { font-weight: 500; font-size: 9pt; line-height: 12pt; height: 12pt; color: var(--grey); }
+  .entry-date { font-weight: 500; font-size: 8pt; line-height: 11pt; color: var(--grey); text-align: right; }
+  .link-tag { font-family: "Manrope", sans-serif; font-style: italic; font-weight: 500; color: var(--grey); }
+  .entry-org .link-tag { font-size: 9pt; }
+  .bullets { list-style: disc; font-weight: 500; font-size: 8pt; line-height: 11pt; color: var(--ink); }
+  .bullets li { position: relative; margin-inline-start: 12pt; }
+  .bullets .link-tag { font-size: 8pt; }
+  .tools-bullet { top: -3px; right: 100%; padding-right: 13pt; opacity: 0; pointer-events: none; transition: opacity .12s ease-out; }
+  .tools-bullet .tb { height: 20px; min-width: 20px; padding: 0 3px; }
+  .tools-bullet .tb svg { width: 12px; height: 12px; }
+  .bullets li:hover > .tools-bullet, .bullets li:focus-within > .tools-bullet { opacity: 1; pointer-events: auto; }
+  .lines { font-size: 8pt; line-height: 11pt; color: var(--ink); }
+  .line { position: relative; font-weight: 500; }
+  .line b, .sheet b { font-weight: 700; }
+  .sheet i { font-style: italic; }
+  .line .link-tag { font-size: 8pt; }
+
+  .page-end { display: none; position: absolute; left: 0; right: 0; top: 842pt; border-top: 1.5px dashed #e5484d; pointer-events: none; }
+  .page-end span { position: absolute; right: 6px; top: 3px; font: 500 11px/1.4 var(--ui); color: #e5484d; }
+  .sheet.overflowing .page-end { display: block; }
+
+  /* ============================================================
+     Editor chrome — never changes the sheet's layout
+     ============================================================ */
+  body.editing [contenteditable] { outline: none; border-radius: 1.5pt; cursor: text; transition: box-shadow .12s ease-out, background-color .12s ease-out; }
+  body.editing [contenteditable]:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.28); }
+  body.editing [contenteditable]:focus { box-shadow: 0 0 0 1.5px var(--accent); background: rgba(37,99,235,.045); }
+  body.editing [contenteditable]:empty::before { content: attr(data-ph); color: #b9b9b9; font-style: normal; }
+  body.editing a.link-tag { cursor: pointer; box-shadow: 0 0 0 1px rgba(37,99,235,.0); }
+  body.editing a.link-tag:hover { box-shadow: 0 0 0 1px rgba(37,99,235,.28); text-decoration: none; }
+
+  .tools { position: absolute; display: flex; gap: 3px; z-index: 5; font-family: var(--ui); direction: ltr; }
+  .tools-right { top: -2px; left: 100%; padding-left: calc(var(--pad-r, 24pt) + 10px); opacity: 0; pointer-events: none; transition: opacity .12s ease-out; }
+  .entry:hover > .tools-right, .entry:focus-within > .tools-right,
+  .line:hover > .tools-right, .line:focus-within > .tools-right { opacity: 1; pointer-events: auto; }
+  .tools-left { top: 6pt; right: 100%; padding-right: calc(var(--pad-l, 24pt) + 10px); flex-direction: row-reverse; opacity: .6; transition: opacity .12s ease-out; }
+  .hdr > .tools-left { top: 0; }
+  .sec:hover > .tools-left, .hdr:hover > .tools-left, .tools-left:focus-within { opacity: 1; }
+  .tools-contact { top: 50%; transform: translateY(-50%); left: 100%; padding-left: 6px; opacity: 0; pointer-events: none; transition: opacity .12s ease-out; }
+  .contact:hover > .tools-contact, .contact:focus-within > .tools-contact { opacity: 1; pointer-events: auto; }
+  body.editing .contact.is-editable { cursor: pointer; border-radius: 1.5pt; outline: none; transition: box-shadow .12s ease-out, background-color .12s ease-out; }
+  body.editing .contact.is-editable:hover, body.editing .contact.is-editable:focus-visible { box-shadow: 0 0 0 1px rgba(37,99,235,.4); background: rgba(37,99,235,.05); }
+  body.editing .contact.is-editable.has-url .c-label { text-decoration: underline dotted rgba(37,99,235,.55); text-underline-offset: 2px; }
+  .c-label.is-empty { color: #b9b9b9; }
+
+  .tb {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 24px; min-width: 24px; padding: 0 5px;
+    font: 500 12px/1 var(--ui); color: #2b2b2b; background: #fff; border: 1px solid #d9dbe0; border-radius: 6px; cursor: pointer;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04); transition: background-color .12s ease-out, color .12s ease-out, border-color .12s ease-out;
+  }
+  .tb svg { width: 14px; height: 14px; flex: none; }
+  .tb:hover { background: #f3f4f6; }
+  .tb.danger:hover { background: #fff1f1; color: #d92d20; border-color: #f3c3c0; }
+  .tb.has-link { color: var(--accent); border-color: #b9ccf5; }
+  .tb.text { padding: 0 8px 0 6px; }
+  .tb:disabled { opacity: .35; cursor: default; background: #fff; }
+  .tb:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* App bar */
+  .appbar {
+    position: fixed; inset: 0 0 auto 0; z-index: 20; height: 60px; padding: 0 20px;
+    display: flex; align-items: center; gap: 10px; font: 400 13px/1.5 var(--ui); color: #1f2328;
+    background: rgba(255,255,255,.9); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid #e3e5e8;
+  }
+  .appbar .brand { font-weight: 600; font-size: 14px; margin-right: 6px; white-space: nowrap; }
+  .appbar .spacer { flex: 1; }
+  .status { font-size: 12px; color: #6a737d; white-space: nowrap; transition: opacity .3s; }
+  .warn { display: none; font-size: 12px; color: #b42318; background: #fef3f2; border: 1px solid #fecdca; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .warn.show { display: inline-block; }
+  .seg { display: inline-flex; padding: 3px; background: #f0f1f3; border-radius: 9px; }
+  .seg button { font: 500 13px/1 var(--ui); border: 0; background: transparent; color: #57606a; padding: 7px 14px; border-radius: 7px; cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: #fff; color: #1f2328; box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; white-space: nowrap;
+    font: 500 13px/1 var(--ui); color: #1f2328; background: #fff; border: 1px solid #d9dbe0; border-radius: 8px; cursor: pointer;
+    transition: background-color .12s ease-out;
+  }
+  .btn:hover { background: #f5f6f7; }
+  .btn:disabled { opacity: .4; cursor: default; background: #fff; }
+  .btn.primary { background: #111; color: #fff; border-color: #111; }
+  .btn.primary:hover { background: #2d2d2d; }
+  .btn svg { width: 15px; height: 15px; }
+  .menu { position: relative; }
+  .menu > summary { list-style: none; }
+  .menu > summary::-webkit-details-marker { display: none; }
+  .menu-panel {
+    position: absolute; top: calc(100% + 6px); left: 0; min-width: 230px; padding: 6px; background: #fff;
+    border: 1px solid #e3e5e8; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,.12);
+  }
+  .menu-panel button { display: block; width: 100%; text-align: left; font: 400 13px/1.5 var(--ui); padding: 8px 10px; border: 0; background: none; border-radius: 6px; cursor: pointer; color: #1f2328; }
+  .menu-panel button small { display: block; color: #6a737d; font-size: 11.5px; }
+  .menu-panel button:hover { background: #f3f4f6; }
+  .menu-panel hr { border: 0; border-top: 1px solid #eceef1; margin: 4px 2px; }
+  .menu-panel .danger { color: #b42318; }
+  @media (max-width: 1100px) { .appbar .brand { display: none; } }
+  .hint { font-size: 12px; color: #6a737d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  /* Editing toolbar, under the app bar (edit mode only) */
+  .toolbar {
+    position: fixed; top: 60px; left: 0; right: 0; z-index: 19; height: 46px; padding: 0 20px;
+    display: flex; align-items: center; gap: 6px; font: 400 13px/1.5 var(--ui); color: #1f2328;
+    background: rgba(250,250,251,.92); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid #e3e5e8;
+  }
+  .toolbar .btn { height: 30px; padding: 0 11px; }
+  .toolbar .tsep { width: 1px; height: 20px; background: #e1e3e7; margin: 0 4px; }
+  .toolbar .hint { margin-left: auto; }
+  body:not(.editing) .toolbar { display: none; }
+  body.editing .desk { padding-top: 138px; }
+  body.editing .versions { top: 106px; }
+  @media (max-width: 1100px) { .hint { display: none; } }
+  .appbar > * { flex-shrink: 0; }
+  .appbar > .hint, .appbar > .spacer { flex-shrink: 1; }
+  body:not(.editing) .edit-only { display: none !important; }
+
+  /* Link popover */
+  .pop {
+    position: fixed; z-index: 30; width: 300px; padding: 14px; font: 400 13px/1.5 var(--ui); color: #1f2328;
+    background: #fff; border: 1px solid #e3e5e8; border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.16);
+  }
+  .pop[hidden] { display: none; }
+  .pop-title { font-weight: 600; margin-bottom: 10px; }
+  .pop label { display: block; margin-bottom: 10px; font-size: 12px; color: #57606a; }
+  .pop input[type="text"], .pop input[type="number"] {
+    display: block; width: 100%; margin-top: 4px; height: 34px; padding: 0 10px; direction: ltr; text-align: left;
+    font: 400 13px/1 "Manrope", sans-serif; color: #1f2328; border: 1px solid #d9dbe0; border-radius: 8px; outline: none;
+  }
+  .pop input[type="text"]:focus, .pop input[type="number"]:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.15); }
+  .pop .chk { display: flex; align-items: center; gap: 8px; color: #1f2328; font-size: 13px; cursor: pointer; }
+  .pop-actions { display: flex; gap: 6px; margin-top: 4px; }
+  .pad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .pad-grid label { position: relative; }
+  .pad-grid .unit { position: absolute; right: 10px; bottom: 9px; font-size: 12px; color: #8a9099; pointer-events: none; }
+  .pad-grid input[type="number"] { padding-right: 28px; font-variant-numeric: tabular-nums; }
+  .pop .note { font-size: 11.5px; color: #6a737d; margin: -2px 0 10px; }
+  .logo-edit { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .logo-edit .logo { width: 52px; height: 52px; padding: 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .logo-edit .logo.is-empty img { display: none; }
+  .logo-edit .logo.is-empty::after { content: "No image"; font: 400 10px/1.2 var(--ui); color: #8a9099; text-align: center; }
+  .logo-edit small { display: block; margin-top: 6px; font-size: 11.5px; color: #6a737d; }
+  .pop .color-row { display: flex; gap: 8px; align-items: center; margin-top: 4px; }
+  .pop .color-row input[type="text"] { margin-top: 0; flex: 1; font-variant-numeric: tabular-nums; }
+  .pop .color-chip { width: 34px; height: 34px; flex: none; border-radius: 8px; border: 1px solid #d9dbe0; cursor: pointer; padding: 0; }
+  .clr-picker { z-index: 60; }
+  .pop-actions .btn { height: 32px; }
+  .pop-actions .btn.ghost { margin-left: auto; color: #b42318; border-color: transparent; }
+
+  .toast {
+    position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(8px); z-index: 40; opacity: 0; pointer-events: none;
+    font: 500 13px/1.5 var(--ui); color: #fff; background: #111; padding: 9px 16px; border-radius: 9px;
+    transition: opacity .2s ease-out, transform .2s ease-out;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Print: only the sheet, exactly A4 */
+  @page { size: A4; margin: 0; }
+  /* Public site (GitHub Pages etc.): resume only, no editor */
+  body.public { min-width: 0; }
+  body.public .appbar, body.public .toolbar, body.public .versions { display: none !important; }
+  body.public .desk { padding: 40px 16px 56px; margin-left: 0; }
+  .public-bar { display: none; }
+  body.public .public-bar { display: flex; position: fixed; top: 16px; right: 16px; z-index: 20; }
+  .public-bar a { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; font: 500 13px/1 var(--ui); color: #fff; background: #111; border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+  .public-bar a:hover { background: #2d2d2d; }
+  .public-bar svg { width: 15px; height: 15px; }
+  @media (max-width: 700px) { body.public .desk { padding-top: 68px; } }
+
+  @media print {
+    .public-bar { display: none !important; }
+    .sheet { zoom: 1 !important; }
+    body { background: #fff; min-width: 0; }
+    .appbar, .toolbar, .tools, .pop, .toast, .page-end, .versions { display: none !important; }
+    body.editing .desk { padding-top: 0; }
+    body.show-versions { min-width: 0; }
+    body.show-versions .desk { margin-left: 0; }
+    .desk { padding: 0; display: block; }
+    .sheet { width: 210mm; height: 297mm; min-height: 0; overflow: hidden; box-shadow: none; }
+    [contenteditable] { box-shadow: none !important; background: none !important; }
+    [contenteditable]:empty::before { content: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="appbar" role="toolbar" aria-label="Resume manager tools">
+  <button type="button" class="btn vtoggle" data-ui="versions" title="Show or hide versions" aria-pressed="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"></path><path d="M9 4v16"></path></svg><span id="vlabel">Main</span></button>
+  <span class="brand">Resume Manager</span>
+  <div class="seg" role="group" aria-label="Mode">
+    <button type="button" data-ui="mode-edit" aria-pressed="true">Edit</button>
+    <button type="button" data-ui="mode-view" aria-pressed="false">Preview</button>
+  </div>
+  <span class="spacer"></span>
+  <span class="warn" data-ui="warn">Content is longer than one A4 page</span>
+  <span class="status" data-ui="status" style="opacity: 1;">Saved</span>
+  <details class="menu">
+    <summary class="btn">File</summary>
+    <div class="menu-panel" style="left:auto;right:0">
+      <button type="button" data-ui="save-html">Save HTML file<small>An updated copy of this file with all changes</small></button>
+      <hr>
+      <button type="button" data-ui="export-json">Export JSON<small>Back up the resume content</small></button>
+      <button type="button" data-ui="import-json">Import JSON<small>Adds the backup as a new version</small></button>
+      <hr>
+      <button type="button" class="danger" data-ui="reset">Revert this version<small>Back to the copy stored in this file</small></button>
+    </div>
+  </details>
+  <button type="button" class="btn primary" data-ui="print">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"></path><path d="M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4"></path><path d="M7 13h10v8H7z"></path></svg>Print / PDF</button>
+  <input type="file" accept="application/json,.json" data-ui="import-file" hidden="">
+</div>
+
+<div class="toolbar" role="toolbar" aria-label="Editing tools">
+  <details class="menu">
+    <summary class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>New section</summary>
+    <div class="menu-panel">
+      <button type="button" data-ui="add-sec-entries">Entries section<small>Like Experience or Independent Project</small></button>
+      <button type="button" data-ui="add-sec-lines">List section<small>Like Skills, Volunteer or Education</small></button>
+    </div>
+  </details>
+  <span class="tsep" aria-hidden="true"></span>
+  <button type="button" class="btn" data-ui="page" title="Page padding">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M8 8h8v8H8z" stroke-dasharray="2 2"></path></svg>Page</button>
+  <button type="button" class="btn" data-ui="undo" disabled="" title="Undo (⌘Z)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14l-4-4 4-4"></path><path d="M5 10h11a4 4 0 1 1 0 8h-1"></path></svg>Undo</button>
+  <span class="hint">Click any text to edit · ⌘B bold · ⌘I italic · Enter = new bullet</span>
+</div>
+
+<aside class="versions" id="versions" aria-label="Resume versions">
+  <div class="vhead"><h2>Versions</h2>
+    <button type="button" class="btn" data-v="new" title="New version: a copy of the one you're on">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>New</button></div>
+  <ul class="vlist" id="vlist"></ul>
+  <p class="vnote">Each version is a separate copy of the resume. “Save HTML file” keeps all of them.</p>
+</aside>
+
+<div class="desk">
+  <main class="sheet" id="sheet" aria-label="Resume" style="--pad-t: 24pt; --pad-r: 24pt; --pad-b: 24pt; --pad-l: 24pt;"><div class="page-content"><header class="hdr"><div class="hdr-main"><div class="hdr-id"><h1 class="name">Lorem Ipsum</h1><p class="role">Dolor Sit Amet</p></div><p class="summary">Ad est do exercitation esse sit amet sunt duis adipiscing quis in sit anim commodo ut dolor consectetur laboris ullamco amet et consectetur aute laboris sit sunt irure elit est labore velit velit in est sit irure in exercitation sit labore dolor aute qui sed aliqua ullamco do duis elit irure enim.</p></div><div class="hdr-contacts"><a class="contact" href="https://example.com/" target="_blank" rel="noopener"><span class="c-label">Portfolio</span><svg viewBox="0 0 12 12" aria-hidden="true"><path transform="matrix(-1 0 0 1 12 0)" fill="#808080" d="M3.125 8V3.5C3.125 3.29289 3.29289 3.125 3.5 3.125H8C8.20711 3.125 8.375 3.29289 8.375 3.5C8.375 3.70711 8.20711 3.875 8 3.875H4.40527L8.76514 8.23486C8.91158 8.38131 8.91158 8.61869 8.76514 8.76514C8.61869 8.91158 8.38131 8.91158 8.23486 8.76514L3.875 4.40527V8C3.875 8.20711 3.70711 8.375 3.5 8.375C3.29289 8.375 3.125 8.20711 3.125 8Z"></path></svg></a><a class="contact" href="https://www.linkedin.com/" target="_blank" rel="noopener"><span class="c-label">Linkedin</span><svg viewBox="0 0 12 12" aria-hidden="true"><path transform="matrix(-1 0 0 1 12 0)" fill="#808080" d="M3.125 8V3.5C3.125 3.29289 3.29289 3.125 3.5 3.125H8C8.20711 3.125 8.375 3.29289 8.375 3.5C8.375 3.70711 8.20711 3.875 8 3.875H4.40527L8.76514 8.23486C8.91158 8.38131 8.91158 8.61869 8.76514 8.76514C8.61869 8.91158 8.38131 8.91158 8.23486 8.76514L3.875 4.40527V8C3.875 8.20711 3.70711 8.375 3.5 8.375C3.29289 8.375 3.125 8.20711 3.125 8Z"></path></svg></a><a class="contact" href="tel:+10000000000"><span class="c-label">000 000 0000</span></a><a class="contact" href="mailto:name@example.com"><span class="c-label">name@example.com</span></a></div></header><section class="sec sec-entries"><h2 class="sec-title">Experience</h2><div class="entries"><article class="entry"><div class="entry-head has-logo"><div class="logo is-missing" aria-hidden="true"></div><div class="entry-id"><h3 class="entry-title">Sunt Fugiat Tempor</h3><p class="entry-org"><span>In Irure (Incididunt)</span></p></div><p class="entry-date">JAN 2024 - Present</p></div><ul class="bullets"><li><span class="b-text">Adipiscing aute pariatur amet irure sit voluptate ut ea fugiat duis laboris cupidatat ad aliquip in id aliquip quis enim.</span></li><li><span class="b-text">Non tempor nulla cupidatat et consectetur irure enim consequat ea deserunt minim excepteur nisi aliqua reprehenderit amet.</span></li><li><span class="b-text">Commodo ullamco eiusmod occaecat minim do id ea ullamco dolor laborum cillum amet occaecat aute irure non deserunt sunt ad minim nulla veniam.</span></li><li><span class="b-text">Ea in proident aliquip amet culpa consectetur est magna ex nulla cillum amet sit excepteur nulla enim esse irure fugiat sunt nisi aliqua.</span></li></ul></article><article class="entry"><div class="entry-head has-logo"><div class="logo is-missing" aria-hidden="true"></div><div class="entry-id"><h3 class="entry-title">Nostrud</h3><p class="entry-org"><span>Cillum (Ipsum Est)</span></p></div><p class="entry-date">MAR 2021 - DEC 2023</p></div><ul class="bullets"><li><span class="b-text">Veniam eiusmod voluptate elit ea sit ut cupidatat aliqua sed sint et exercitation exercitation anim officia ea consectetur eiusmod nisi exercitation aute magna deserunt sed sunt.</span></li><li><span class="b-text">Officia aute magna pariatur ullamco veniam fugiat deserunt nostrud laborum labore do consectetur tempor do labore cillum labore lorem ea culpa in tempor dolore.</span></li><li><span class="b-text">Lorem do ullamco duis quis voluptate irure ad est sed nulla qui commodo est voluptate esse fugiat sint sit aliquip mollit officia cupidatat est officia.</span></li><li><span class="b-text">Proident aute exercitation exercitation exercitation exercitation adipiscing ex velit exercitation sit incididunt.</span></li><li><span class="b-text">Ut nisi eiusmod elit minim reprehenderit sit adipiscing lorem irure do duis adipiscing est quis voluptate ipsum amet officia ut voluptate nostrud do velit.</span></li></ul></article><article class="entry"><div class="entry-head has-logo"><div class="logo is-missing" aria-hidden="true"></div><div class="entry-id"><h3 class="entry-title">Laborum</h3><p class="entry-org"><span>Reprehenderit (Ex Elit Elit)</span></p></div><p class="entry-date">JUN 2019 - FEB 2021</p></div><ul class="bullets"><li><span class="b-text">Ea aliquip ex ex enim consectetur do adipiscing sint minim sint dolore ex culpa nulla eiusmod consequat ipsum ut est est consequat quis do.</span></li><li><span class="b-text">Duis anim ipsum occaecat consequat enim esse officia consectetur nulla qui dolore consequat quis anim eiusmod veniam cupidatat labore duis duis cupidatat.</span></li></ul></article></div></section><section class="sec sec-entries"><h2 class="sec-title">Independent Project</h2><div class="entries"><article class="entry"><div class="entry-head has-logo"><div class="logo is-missing" aria-hidden="true"></div><div class="entry-id"><h3 class="entry-title">Minim</h3><p class="entry-org"><span>Labore (Proident Non Occaecat)</span> <a class="link-tag " href="https://example.com/" target="_blank" rel="noopener" data-link-path="sections.1.items.0">(link)</a></p></div><p class="entry-date">JAN 2025</p></div><ul class="bullets"><li><span class="b-text">Incididunt proident et sunt exercitation sint proident labore incididunt consequat ea veniam excepteur ipsum ipsum non magna ex dolore incididunt nulla.</span></li><li><span class="b-text">Laborum veniam nisi proident id excepteur veniam laborum quis consectetur labore adipiscing labore ex.</span></li></ul></article></div></section><section class="sec sec-lines"><h2 class="sec-title">Skills</h2><div class="lines"><div class="line"><b><span>Minim Ut Ex:</span> </b><span>Mollit · Culpa Lorem Ex · Esse Veniam Proident · Consectetur · Cillum Elit · Nostrud Non · Occaecat Incididunt Ex Deserunt · Laboris Non</span></div><div class="line"><b><span>Minim Consectetur:</span> </b><span>Est · Exercitation · Exercitation · Est Consectetur · Eiusmod · Sed</span></div><div class="line"><b><span>Do In Mollit Aliquip:</span> </b><span>Esse Do · Sunt · Ex Cillum · Veniam · Aute Aute Sed · Lorem · Excepteur · Adipiscing · Sint Id</span></div></div></section><section class="sec sec-lines"><h2 class="sec-title">Volunteer</h2><div class="lines"><div class="line"><b><span>Laboris:</span> </b><span>Incididunt sunt officia ut ipsum dolore ut aliqua commodo et occaecat in ad.</span></div></div></section><section class="sec sec-lines"><h2 class="sec-title">Education &amp; Certification</h2><div class="lines"><div class="line"><b><span>Duis Ullamco Culpa Sed Sit</span> · </b><span>Sint veniam</span></div><div class="line"><b><span>Aliquip</span> · </b><span>In sunt</span></div><div class="line"><b><span>Consequat Ullamco Sunt Anim Deserunt</span> · </b><span>Sed duis do consequat</span></div><div class="line"><b><span>Ipsum Officia Nisi</span> · </b><span>Tempor reprehenderit lorem</span></div></div></section></div></main>
+</div>
+
+<div class="pop" id="pop" hidden="" role="dialog" aria-label="Edit link"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<nav class="public-bar" aria-label="Resume actions">
+  <a href="Resume.pdf" download="">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M5 20h14"></path></svg>Download PDF</a>
+</nav>
+
+<!-- Resume content. The manager edits this; "Save HTML file" writes it back. -->
+<script type="application/json" id="resume-data">
+{
+ "active": "main",
+ "versions": [
+  {
+   "id": "main",
+   "name": "Main",
+   "data": {
+    "savedAt": 1797323110577,
+    "name": "Lorem Ipsum",
+    "title": "Dolor Sit Amet",
+    "summary": "Ad est do exercitation esse sit amet sunt duis adipiscing quis in sit anim commodo ut dolor consectetur laboris ullamco amet et consectetur aute laboris sit sunt irure elit est labore velit velit in est sit irure in exercitation sit labore dolor aute qui sed aliqua ullamco do duis elit irure enim.",
+    "contacts": [
+     {
+      "label": "Portfolio",
+      "url": "https://example.com/",
+      "arrow": true
+     },
+     {
+      "label": "Linkedin",
+      "url": "https://www.linkedin.com/",
+      "arrow": true
+     },
+     {
+      "label": "000 000 0000",
+      "url": "tel:+10000000000",
+      "arrow": false
+     },
+     {
+      "label": "name@example.com",
+      "url": "mailto:name@example.com",
+      "arrow": false
+     }
+    ],
+    "sections": [
+     {
+      "kind": "entries",
+      "title": "Experience",
+      "items": [
+       {
+        "title": "Sunt Fugiat Tempor",
+        "org": "In Irure (Incididunt)",
+        "date": "JAN 2024 - Present",
+        "url": "",
+        "linkLabel": "(link)",
+        "bullets": [
+         {
+          "text": "Adipiscing aute pariatur amet irure sit voluptate ut ea fugiat duis laboris cupidatat ad aliquip in id aliquip quis enim.",
+          "url": "",
+          "linkLabel": "(link)"
+         },
+         {
+          "text": "Non tempor nulla cupidatat et consectetur irure enim consequat ea deserunt minim excepteur nisi aliqua reprehenderit amet.",
+          "url": "",
+          "linkLabel": "(link)"
+         },
+         {
+          "text": "Commodo ullamco eiusmod occaecat minim do id ea ullamco dolor laborum cillum amet occaecat aute irure non deserunt sunt ad minim nulla veniam.",
+          "url": "",
+          "linkLabel": "(link)"
+         },
+         {
+          "text": "Ea in proident aliquip amet culpa consectetur est magna ex nulla cillum amet sit excepteur nulla enim esse irure fugiat sunt nisi aliqua.",
+          "url": "",
+          "linkLabel": "(link)"
+         }
+        ],
+        "logo": null
+       },
+       {
+        "title": "Nostrud",
+        "org": "Cillum (Ipsum Est)",
+        "date": "MAR 2021 - DEC 2023",
+        "url": "",
+        "linkLabel": "(link)",
+        "bullets": [
+         {
+          "text": "Veniam eiusmod voluptate elit ea sit ut cupidatat aliqua sed sint et exercitation exercitation anim officia ea consectetur eiusmod nisi exercitation aute magna deserunt sed sunt.",
+          "url": "",
+          "linkLabel": "(link)"
+         },
+         {
+          "text": "Officia aute magna pariatur ullamco veniam fugiat deserunt nostrud laborum labore do consectetur tempor do labore cillum labore lorem ea culpa in tempor dolore.",
+          "url": "",
+          "linkLabel": "(link)"
+         },
+         {
+          "text": "Lorem do ullamco duis quis voluptate irure ad est sed nulla qui commodo est voluptate esse fugiat sint sit aliquip mollit officia cupidatat est officia.",
+          "url": "",
+          "linkLabel": "(link)"
+         },
+         {
+          "text": "Proident aute exercitation exercitation exercitation exercitation adipiscing ex velit exercitation sit incididunt.",
+          "url": "",
+          "linkLabel": "(link)"
+         },
+         {
+          "text": "Ut nisi eiusmod elit minim reprehenderit sit adipiscing lorem irure do duis adipiscing est quis voluptate ipsum amet officia ut voluptate nostrud do velit.",
+          "url": "",
+          "linkLabel": "(link)"
+         }
+        ],
+        "logo": null
+       },
+       {
+        "title": "Laborum",
+        "org": "Reprehenderit (Ex Elit Elit)",
+        "date": "JUN 2019 - FEB 2021",
+        "url": "",
+        "linkLabel": "(link)",
+        "bullets": [
+         {
+          "text": "Ea aliquip ex ex enim consectetur do adipiscing sint minim sint dolore ex culpa nulla eiusmod consequat ipsum ut est est consequat quis do.",
+          "url": "",
+          "linkLabel": "(link)"
+         },
+         {
+          "text": "Duis anim ipsum occaecat consequat enim esse officia consectetur nulla qui dolore consequat quis anim eiusmod veniam cupidatat labore duis duis cupidatat.",
+          "url": "",
+          "linkLabel": "(link)"
+         }
+        ],
+        "logo": null
+       }
+      ],
+      "logos": true
+     },
+     {
+      "kind": "entries",
+      "title": "Independent Project",
+      "items": [
+       {
+        "title": "Minim",
+        "org": "Labore (Proident Non Occaecat)",
+        "date": "JAN 2025",
+        "url": "https://example.com/",
+        "linkLabel": "(link)",
+        "bullets": [
+         {
+          "text": "Incididunt proident et sunt exercitation sint proident labore incididunt consequat ea veniam excepteur ipsum ipsum non magna ex dolore incididunt nulla.",
+          "url": "",
+          "linkLabel": "(link)"
+         },
+         {
+          "text": "Laborum veniam nisi proident id excepteur veniam laborum quis consectetur labore adipiscing labore ex.",
+          "url": "",
+          "linkLabel": "(link)"
+         }
+        ],
+        "logo": null
+       }
+      ],
+      "logos": true
+     },
+     {
+      "kind": "lines",
+      "title": "Skills",
+      "sep": " ",
+      "lines": [
+       {
+        "bold": "Minim Ut Ex:",
+        "text": "Mollit · Culpa Lorem Ex · Esse Veniam Proident · Consectetur · Cillum Elit · Nostrud Non · Occaecat Incididunt Ex Deserunt · Laboris Non",
+        "url": ""
+       },
+       {
+        "bold": "Minim Consectetur:",
+        "text": "Est · Exercitation · Exercitation · Est Consectetur · Eiusmod · Sed",
+        "url": ""
+       },
+       {
+        "bold": "Do In Mollit Aliquip:",
+        "text": "Esse Do · Sunt · Ex Cillum · Veniam · Aute Aute Sed · Lorem · Excepteur · Adipiscing · Sint Id",
+        "url": ""
+       }
+      ]
+     },
+     {
+      "kind": "lines",
+      "title": "Volunteer",
+      "sep": " ",
+      "lines": [
+       {
+        "bold": "Laboris:",
+        "text": "Incididunt sunt officia ut ipsum dolore ut aliqua commodo et occaecat in ad.",
+        "url": ""
+       }
+      ]
+     },
+     {
+      "kind": "lines",
+      "title": "Education &amp; Certification",
+      "sep": " · ",
+      "lines": [
+       {
+        "bold": "Duis Ullamco Culpa Sed Sit",
+        "text": "Sint veniam",
+        "url": ""
+       },
+       {
+        "bold": "Aliquip",
+        "text": "In sunt",
+        "url": ""
+       },
+       {
+        "bold": "Consequat Ullamco Sunt Anim Deserunt",
+        "text": "Sed duis do consequat",
+        "url": ""
+       },
+       {
+        "bold": "Ipsum Officia Nisi",
+        "text": "Tempor reprehenderit lorem",
+        "url": ""
+       }
+      ]
+     }
+    ],
+    "rich": true,
+    "page": {
+     "padding": {
+      "top": 24,
+      "right": 24,
+      "bottom": 24,
+      "left": 24
+     }
+    }
+   }
+  }
+ ]
+}
+</script>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'moein-resume-manager:v1';
+  const MODE_KEY = 'moein-resume-manager:mode';
+  const PAGE_PX = 842 * 96 / 72;
+  const PAD_MAX = 96; // pt
+
+  const sheet = document.getElementById('sheet');
+  const pop = document.getElementById('pop');
+  const toastEl = document.getElementById('toast');
+  const ui = (name) => document.querySelector(`[data-ui="${name}"]`);
+  const VKEY = 'moein-resume-manager:versions';
+  const SB_KEY = 'moein-resume-manager:sidebar';
+  // The embedded data is either one resume (older files) or { active, versions: [{ id, name, data }] }
+  const FILE = (() => {
+    const raw = JSON.parse(document.getElementById('resume-data').textContent);
+    const f = raw && Array.isArray(raw.versions) ? raw : { active: 'main', versions: [{ id: 'main', name: 'Main', data: raw }] };
+    f.versions = f.versions.filter((v) => v && typeof v.id === 'string' && v.data && Array.isArray(v.data.sections));
+    return f;
+  })();
+  const DEFAULT = (FILE.versions.find((v) => v.id === 'main') || FILE.versions[0]).data;
+
+  const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const I = {
+    up: svg('<path d="M12 19V5M6 11l6-6 6 6"/>'),
+    down: svg('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+    trash: svg('<path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/>'),
+    plus: svg('<path d="M12 5v14M5 12h14"/>'),
+    link: svg('<path d="M9 15l6-6"/><path d="M11 6l.46-.54a5 5 0 0 1 7.08 7.08L18 13"/><path d="M13 18l-.4.53a5.07 5.07 0 0 1-7.13 0 4.97 4.97 0 0 1 0-7.07L6 11"/>'),
+    image: svg('<path d="M15 8h.01"/><path d="M3 6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="M3 16l5-5c.93-.9 2.07-.9 3 0l5 5"/><path d="M14 14l1-1c.93-.9 2.07-.9 3 0l3 3"/>'),
+    bullet: svg('<path d="M11 6h9M11 12h9M11 18h5"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><path d="M3 18h4M5 16v4"/>'),
+  };
+  // Figma "tabler-icon-arrow-up-left", rotated 180° and flipped = arrow up-right
+  const ARROW = '<svg viewBox="0 0 12 12" aria-hidden="true"><path transform="matrix(-1 0 0 1 12 0)" fill="#808080" d="M3.125 8V3.5C3.125 3.29289 3.29289 3.125 3.5 3.125H8C8.20711 3.125 8.375 3.29289 8.375 3.5C8.375 3.70711 8.20711 3.875 8 3.875H4.40527L8.76514 8.23486C8.91158 8.38131 8.91158 8.61869 8.76514 8.76514C8.61869 8.91158 8.38131 8.91158 8.23486 8.76514L3.875 4.40527V8C3.875 8.20711 3.70711 8.375 3.5 8.375C3.29289 8.375 3.125 8.20711 3.125 8Z"/></svg>';
+
+  /* ---------- state ---------- */
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const valid = (s) => s && typeof s === 'object' && Array.isArray(s.contacts) && Array.isArray(s.sections);
+  const newBullet = (text = '') => ({ text, url: '', linkLabel: '(link)' });
+  function normalize(s) {
+    // Text fields hold inline HTML (<b>, <i>) since the bold/italic update; plain text from before is escaped once.
+    const E = s.rich ? (v) => v ?? '' : (v) => String(v ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    if (!s.rich) {
+      s.name = E(s.name); s.title = E(s.title); s.summary = E(s.summary);
+      s.sections.forEach((sec) => {
+        sec.title = E(sec.title);
+        (sec.items || []).forEach((it) => { it.title = E(it.title); it.org = E(it.org); it.date = E(it.date); });
+        (sec.lines || []).forEach((ln) => { ln.bold = E(ln.bold); ln.text = E(ln.text); });
+      });
+    }
+    s.sections.forEach((sec) => {
+      if (sec.kind !== 'entries') return;
+      (sec.items || []).forEach((it) => {
+        it.bullets = (it.bullets || []).map((b) => (typeof b === 'string'
+          ? newBullet(E(b))
+          : { text: E(b.text), url: b.url || '', linkLabel: b.linkLabel || '(link)' }));
+        if (!('logo' in it)) {
+          // saved before logos existed: borrow the default logo of the same company, once
+          const first = (v) => String(v || '').trim().split(/\s+/)[0].toLowerCase();
+          const match = s !== DEFAULT && DEFAULT.sections.flatMap((x) => x.items || [])
+            .find((d) => d.logo && first(d.org) && first(d.org) === first(it.org));
+          it.logo = match ? clone(match.logo) : null;
+        }
+      });
+      // Logos are a section setting: all entries in the section show one, or none do
+      if (typeof sec.logos !== 'boolean') sec.logos = (sec.items || []).some((it) => it.logo);
+    });
+    s.rich = true;
+    const pd = (s.page && s.page.padding) || {};
+    const num = (v) => (Number.isFinite(+v) ? Math.min(PAD_MAX, Math.max(0, +v)) : 24);
+    s.page = { padding: { top: num(pd.top), right: num(pd.right), bottom: num(pd.bottom), left: num(pd.left) } };
+    return s;
+  }
+  normalize(DEFAULT);
+  FILE.versions.forEach((v) => { if (v.data !== DEFAULT) normalize(v.data); });
+
+  /* ---------- versions ---------- */
+  const dataKey = (id) => (id === 'main' ? KEY : `${KEY}:${id}`);
+  const fileCopy = (id) => { const v = FILE.versions.find((x) => x.id === id); return v ? v.data : null; };
+  function readLocal(id) {
+    try { const raw = localStorage.getItem(dataKey(id)); if (raw) { const s = JSON.parse(raw); if (valid(s)) return s; } } catch (e) { /* storage unavailable */ }
+    return null;
+  }
+  // Newest wins: this browser's copy, or the one stored in the file
+  function loadVersion(id) {
+    const loc = readLocal(id), f = fileCopy(id);
+    if (loc && (!f || (loc.savedAt || 0) >= (f.savedAt || 0))) return normalize(loc);
+    return clone(f || DEFAULT);
+  }
+  function loadIndex() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem(VKEY)); } catch (e) { /* storage unavailable */ }
+    if (!v || !Array.isArray(v.versions)) v = { active: FILE.active, versions: [], deleted: [] };
+    v.deleted = Array.isArray(v.deleted) ? v.deleted : [];
+    v.versions = v.versions.filter((x) => x && typeof x.id === 'string');
+    FILE.versions.forEach((fv) => {
+      if (v.deleted.includes(fv.id) || v.versions.some((x) => x.id === fv.id)) return;
+      v.versions.push({ id: fv.id, name: fv.name || 'Untitled', updated: fv.data.savedAt || 0 });
+    });
+    if (!v.versions.length) v.versions.push({ id: 'main', name: 'Main', updated: DEFAULT.savedAt || 0 });
+    if (!v.versions.some((x) => x.id === v.active)) v.active = v.versions[0].id;
+    return v;
+  }
+  const vix = loadIndex();
+  const curV = () => vix.versions.find((x) => x.id === vix.active);
+  function saveIndex() { try { localStorage.setItem(VKEY, JSON.stringify(vix)); } catch (e) { /* ignore */ } }
+  let state = loadVersion(vix.active);
+  // The editor runs locally (or with ?edit in the address); a published copy shows the resume only
+  const QS = new URLSearchParams(location.search);
+  const PUBLIC = QS.has('public') || !(location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /\.(localhost|test)$/.test(location.hostname) || QS.has('edit'));
+  let editing = !PUBLIC && (() => { try { return localStorage.getItem(MODE_KEY) !== 'view'; } catch (e) { return true; } })();
+
+  const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
+  function setPath(obj, path, val) {
+    const ks = path.split('.'); const last = ks.pop();
+    ks.reduce((o, k) => o[k], obj)[last] = val;
+  }
+
+  let saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer); saveTimer = null;
+    state.savedAt = Date.now();
+    try {
+      localStorage.setItem(dataKey(vix.active), JSON.stringify(state));
+      const v = curV(); if (v) v.updated = state.savedAt;
+      saveIndex();
+      setStatus('Saved');
+    } catch (e) { setStatus('Autosave unavailable'); }
+    renderVersions();
+  }
+  const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 350); };
+  let statusTimer = null;
+  function setStatus(t) {
+    const el = ui('status'); el.textContent = t; el.style.opacity = 1;
+    clearTimeout(statusTimer); statusTimer = setTimeout(() => (el.style.opacity = 0), 1800);
+  }
+
+  /* ---------- history ---------- */
+  const histories = {}; // undo stack per version
+  let history = histories[vix.active] = [];
+  let typingBatch = null;
+  function snapshot() {
+    history.push(JSON.stringify(state));
+    if (history.length > 150) history.shift();
+    ui('undo').disabled = false;
+  }
+  function commit(fn) { snapshot(); fn(); save(); render(); }
+  function undo() {
+    if (!history.length) return;
+    state = JSON.parse(history.pop());
+    ui('undo').disabled = !history.length;
+    save(); render(); toast('Undone');
+  }
+
+  /* ---------- versions sidebar ---------- */
+  const vlist = document.getElementById('vlist');
+  let renamingId = null;
+  const VI = {
+    pencil: svg('<path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4"/><path d="M13.5 6.5l4 4"/>'),
+    copy: svg('<path d="M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
+  };
+  function ago(ts) {
+    if (!ts) return 'From the file';
+    const m = Math.round((Date.now() - ts) / 60000);
+    if (m < 1) return 'Edited just now';
+    if (m < 60) return `Edited ${m} min ago`;
+    if (m < 60 * 24) return `Edited ${Math.round(m / 60)} h ago`;
+    return 'Edited ' + new Date(ts).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: m > 60 * 24 * 300 ? 'numeric' : undefined });
+  }
+  function renderVersions() {
+    document.getElementById("vlabel").textContent = curV() ? curV().name : '';
+    if (renamingId) return;
+    const one = vix.versions.length < 2;
+    vlist.innerHTML = vix.versions.map((v) => {
+      const on = v.id === vix.active;
+      return `<li class="vrow${on ? ' is-active' : ''}" data-id="${esc(v.id)}">` +
+        `<button type="button" class="vpick" data-v="pick"${on ? ' aria-current="true"' : ''} title="${on ? 'Double-click to rename' : 'Open this version'}"><span class="vname">${esc(v.name)}</span><span class="vmeta">${ago(v.updated)}</span></button>` +
+        `<div class="vacts"><button type="button" data-v="rename" title="Rename" aria-label="Rename ${esc(v.name)}">${VI.pencil}</button>` +
+        `<button type="button" data-v="dup" title="Duplicate" aria-label="Duplicate ${esc(v.name)}">${VI.copy}</button>` +
+        `<button type="button" class="danger" data-v="del" title="${one ? 'The last version can’t be deleted' : 'Delete'}" aria-label="Delete ${esc(v.name)}"${one ? ' disabled' : ''}>${I.trash}</button></div></li>`;
+    }).join('');
+  }
+  function uniqueName(base) {
+    let n = base, i = 2;
+    while (vix.versions.some((v) => v.name === n)) n = `${base} ${i++}`;
+    return n;
+  }
+  function switchVersion(id) {
+    if (id === vix.active || !vix.versions.some((v) => v.id === id)) return;
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    closePop(); save();
+    histories[vix.active] = history;
+    vix.active = id; saveIndex();
+    state = loadVersion(id);
+    history = histories[id] || (histories[id] = []);
+    clearTimeout(typingBatch); typingBatch = null;
+    ui('undo').disabled = !history.length;
+    render(); renderVersions(); scrollTo(0, 0);
+  }
+  function addVersion(data, name, afterId) {
+    const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    data = clone(data); data.savedAt = Date.now();
+    try { localStorage.setItem(dataKey(id), JSON.stringify(data)); } catch (e) { alert('There is no room left in this browser’s storage for another version.'); return null; }
+    const at = vix.versions.findIndex((v) => v.id === afterId);
+    vix.versions.splice(at < 0 ? vix.versions.length : at + 1, 0, { id, name: uniqueName(name), updated: data.savedAt });
+    saveIndex(); switchVersion(id);
+    return id;
+  }
+  function duplicateVersion(id) {
+    save();
+    const src = vix.versions.find((v) => v.id === id);
+    const nid = addVersion(id === vix.active ? state : loadVersion(id), `${src.name} copy`, id);
+    if (nid) startRename(nid);
+  }
+  function deleteVersion(id) {
+    if (vix.versions.length < 2) return;
+    const v = vix.versions.find((x) => x.id === id);
+    if (!confirm(`Delete the version “${v.name}”? This can’t be undone.`)) return;
+    const i = vix.versions.indexOf(v);
+    if (id === vix.active) switchVersion((vix.versions[i + 1] || vix.versions[i - 1]).id);
+    vix.versions.splice(vix.versions.indexOf(v), 1);
+    if (!vix.deleted.includes(id)) vix.deleted.push(id);
+    delete histories[id];
+    try { localStorage.removeItem(dataKey(id)); } catch (e) { /* ignore */ }
+    saveIndex(); renderVersions();
+    toast(`Deleted “${v.name}”`);
+  }
+  function startRename(id) {
+    const row = vlist.querySelector(`.vrow[data-id="${CSS.escape(id)}"]`);
+    if (!row) return;
+    const v = vix.versions.find((x) => x.id === id);
+    renamingId = id;
+    const nameEl = row.querySelector('.vname');
+    const inp = Object.assign(document.createElement('input'), { type: 'text', className: 'vrename', value: v.name, maxLength: 60 });
+    inp.setAttribute('aria-label', 'Version name');
+    nameEl.replaceWith(inp);
+    inp.focus(); inp.select();
+    let done = false;
+    const finish = (keep) => {
+      if (done) return; done = true; renamingId = null;
+      const n = inp.value.trim();
+      if (keep && n && n !== v.name) { v.name = n; saveIndex(); }
+      renderVersions();
+    };
+    inp.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    });
+    inp.addEventListener('blur', () => finish(true));
+    inp.addEventListener('click', (e) => e.stopPropagation());
+  }
+  document.getElementById('versions').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    const id = b.closest('.vrow')?.dataset.id;
+    switch (b.dataset.v) {
+      case 'new': duplicateVersion(vix.active); break;
+      case 'pick': switchVersion(id); break;
+      case 'rename': startRename(id); break;
+      case 'dup': duplicateVersion(id); break;
+      case 'del': deleteVersion(id); break;
+    }
+  });
+  vlist.addEventListener('dblclick', (e) => {
+    const row = e.target.closest('.vrow');
+    if (row && e.target.closest('.vpick')) startRename(row.dataset.id);
+  });
+  let sidebarOn = (() => { try { return localStorage.getItem(SB_KEY) !== 'off'; } catch (e) { return true; } })();
+  function setSidebar(on) {
+    sidebarOn = on;
+    document.body.classList.toggle('show-versions', on);
+    ui('versions').setAttribute('aria-pressed', String(on));
+    try { localStorage.setItem(SB_KEY, on ? 'on' : 'off'); } catch (e) { /* ignore */ }
+  }
+  setInterval(() => { if (!renamingId) renderVersions(); }, 60000);
+
+  /* ---------- render ---------- */
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Inline formatting: only <b> and <i> are kept; everything else is reduced to text.
+  function cleanHtml(html) {
+    const t = document.createElement('template');
+    t.innerHTML = String(html ?? '');
+    const walk = (node) => {
+      let out = '';
+      node.childNodes.forEach((n) => {
+        if (n.nodeType === 3) { out += esc(n.nodeValue.replace(/\u00a0/g, ' ').replace(/\s*\n\s*/g, ' ')); return; }
+        if (n.nodeType !== 1) return;
+        if (n.tagName === 'BR') { out += ' '; return; }
+        const st = n.style || {};
+        const isB = /^(B|STRONG)$/.test(n.tagName) || /^(bold|bolder|[6-9]00)$/.test(st.fontWeight || '');
+        const isI = /^(I|EM)$/.test(n.tagName) || st.fontStyle === 'italic';
+        const inner = walk(n);
+        if (!inner) return;
+        out += (isB ? '<b>' : '') + (isI ? '<i>' : '') + inner + (isI ? '</i>' : '') + (isB ? '</b>' : '');
+      });
+      return out;
+    };
+    return walk(t.content).replace(/<\/b><b>/g, '').replace(/<\/i><i>/g, '');
+  }
+  const rich = (v) => cleanHtml(v);
+  function textOf(html) { const t = document.createElement('template'); t.innerHTML = String(html ?? ''); return t.content.textContent; }
+  const safeHref = (u) => (/^\s*(javascript|data|vbscript):/i.test(u || '') ? '#' : esc(u));
+  const isWeb = (u) => /^https?:/i.test(u || '');
+  const safeImg = (u) => /^data:image\/(png|svg\+xml);base64,[a-z0-9+/=]+$/i.test(u || '');
+  const safeColor = (c) => (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c || '') ? c : '#f2f2f2');
+
+  function renderSheet(s, ed) {
+    const ce = (path, ph) => (ed ? ` contenteditable="true" spellcheck="true" data-bind="${path}" data-ph="${esc(ph)}"` : '');
+    const tb = (act, attrs, icon, title, cls = '', label = '') =>
+      `<button type="button" class="tb ${cls}${label ? ' text' : ''}" data-act="${act}" ${attrs} title="${title}" aria-label="${title}">${icon}${label ? `<span>${label}</span>` : ''}</button>`;
+    const moveDel = (list, i, len, what) =>
+      tb('move', `data-list="${list}" data-i="${i}" data-d="-1"${i === 0 ? ' disabled' : ''}`, I.up, 'Move up') +
+      tb('move', `data-list="${list}" data-i="${i}" data-d="1"${i === len - 1 ? ' disabled' : ''}`, I.down, 'Move down') +
+      tb('del', `data-list="${list}" data-i="${i}"`, I.trash, `Delete ${what}`, 'danger');
+    const linkTag = (obj, path, cls = '') => {
+      if (!obj.url) return '';
+      const ext = isWeb(obj.url) ? ' target="_blank" rel="noopener"' : '';
+      return ` <a class="link-tag ${cls}" href="${safeHref(obj.url)}"${ext} data-link-path="${path}">${esc(obj.linkLabel || '(link)')}</a>`;
+    };
+    const linkBtn = (path, kind, obj) =>
+      tb('edit-link', `data-path="${path}" data-kind="${kind}"`, I.link, obj.url ? `Link: ${esc(obj.url)}` : 'Add link', obj.url ? 'has-link' : '');
+
+    let o = '<div class="page-content">';
+
+    /* header */
+    o += '<header class="hdr">';
+    if (ed) o += `<div class="tools tools-left">${tb('add-contact', '', I.plus, 'Add a link or contact', '', 'Link')}</div>`;
+    o += '<div class="hdr-main"><div class="hdr-id">';
+    o += `<h1 class="name"${ce('name', 'Your Name')}>${rich(s.name)}</h1>`;
+    o += `<p class="role"${ce('title', 'Job title')}>${rich(s.title)}</p>`;
+    o += '</div>';
+    o += `<p class="summary"${ce('summary', 'A short summary about you…')}>${rich(s.summary)}</p>`;
+    o += '</div><div class="hdr-contacts">';
+    s.contacts.forEach((c, i) => {
+      const arrow = c.arrow ? ARROW : '';
+      if (ed) {
+        o += `<div class="contact is-editable${c.url ? ' has-url' : ''}" data-act="edit-link" data-path="contacts.${i}" data-kind="contact" role="button" tabindex="0" title="${c.url ? `${esc(c.url)} · ` : ''}Click to edit text and address">` +
+          `<span class="c-label${c.label ? '' : ' is-empty'}">${esc(c.label || 'Label')}</span>${arrow}` +
+          `<div class="tools tools-contact">${moveDel('contacts', i, s.contacts.length, 'this item')}</div></div>`;
+      } else if (c.label) {
+        const inner = `<span class="c-label">${esc(c.label)}</span>${arrow}`;
+        o += c.url
+          ? `<a class="contact" href="${safeHref(c.url)}"${isWeb(c.url) ? ' target="_blank" rel="noopener"' : ''}>${inner}</a>`
+          : `<span class="contact">${inner}</span>`;
+      }
+    });
+    o += '</div></header>';
+
+    /* sections */
+    s.sections.forEach((sec, si) => {
+      o += `<section class="sec sec-${sec.kind}">`;
+      if (ed) {
+        o += `<div class="tools tools-left">${tb('add-item', `data-s="${si}"`, I.plus, sec.kind === 'entries' ? 'Add entry' : 'Add line', '', sec.kind === 'entries' ? 'Entry' : 'Line')}` +
+          (sec.kind === 'entries'
+            ? tb('toggle-logos', `data-s="${si}" aria-pressed="${!!sec.logos}"`, I.image, sec.logos ? 'Logos on for this section · click to turn off' : 'Logos off for this section · click to turn on', sec.logos ? 'has-link' : '')
+            : '') +
+          `${moveDel('sections', si, s.sections.length, 'this section')}</div>`;
+      }
+      o += `<h2 class="sec-title"${ce(`sections.${si}.title`, 'Section title')}>${rich(sec.title)}</h2>`;
+
+      if (sec.kind === 'entries') {
+        o += '<div class="entries">';
+        sec.items.forEach((it, ii) => {
+          const base = `sections.${si}.items.${ii}`;
+          const bullets = (it.bullets || []).map((b, bi) => {
+            if (!ed && !textOf(b.text).trim()) return '';
+            const bp = `${base}.bullets.${bi}`;
+            return `<li><span class="b-text"${ce(`${bp}.text`, 'Describe an achievement…')}>${rich(b.text)}</span>${linkTag(b, bp)}` +
+              (ed ? `<div class="tools tools-bullet">${linkBtn(bp, 'link', b)}</div>` : '') + '</li>';
+          }).join('');
+          const hasImg = it.logo && safeImg(it.logo.src);
+          const lgAttrs = ed ? ` data-act="edit-logo" data-path="${base}" role="button" tabindex="0" title="${hasImg ? 'Edit logo' : 'Add logo'}"` : '';
+          const lg = !sec.logos ? ''
+            : hasImg
+              ? `<div class="logo"${lgAttrs} style="background-color:${safeColor(it.logo.color)}"><img src="${esc(it.logo.src)}" alt=""></div>`
+              : `<div class="logo is-missing"${lgAttrs}${ed ? '' : ' aria-hidden="true"'}>${ed ? I.plus : ''}</div>`;
+          o += `<article class="entry"><div class="entry-head${lg ? ' has-logo' : ''}">${lg}<div class="entry-id">`;
+          o += `<h3 class="entry-title"${ce(`${base}.title`, 'Role or project title')}>${rich(it.title)}</h3>`;
+          o += `<p class="entry-org"><span${ce(`${base}.org`, 'Company (Domain)')}>${rich(it.org)}</span>${linkTag(it, base)}</p>`;
+          o += `</div><p class="entry-date"${ce(`${base}.date`, 'MON YYYY - Present')}>${rich(it.date)}</p></div>`;
+          if (bullets) o += `<ul class="bullets">${bullets}</ul>`;
+          if (ed) {
+            o += `<div class="tools tools-right">${tb('add-bullet', `data-path="${base}.bullets"`, I.bullet, 'Add bullet')}${linkBtn(base, 'link', it)}` +
+              (sec.logos ? tb('edit-logo', `data-path="${base}"`, I.image, hasImg ? 'Edit logo' : 'Add logo', hasImg ? 'has-link' : '') : '') +
+              `${moveDel(`sections.${si}.items`, ii, sec.items.length, 'this entry')}</div>`;
+          }
+          o += '</article>';
+        });
+        o += '</div>';
+      } else {
+        o += '<div class="lines">';
+        sec.lines.forEach((ln, li) => {
+          const base = `sections.${si}.lines.${li}`;
+          if (!ed && !ln.bold && !ln.text) return;
+          o += '<div class="line">';
+          if (ed || ln.bold) o += `<b><span${ce(`${base}.bold`, 'Label')}>${rich(ln.bold)}</span>${esc(sec.sep ?? ' ')}</b>`;
+          o += `<span${ce(`${base}.text`, 'Details…')}>${rich(ln.text)}</span>${linkTag(ln, base)}`;
+          if (ed) o += `<div class="tools tools-right">${linkBtn(base, 'link', ln)}${moveDel(`sections.${si}.lines`, li, sec.lines.length, 'this line')}</div>`;
+          o += '</div>';
+        });
+        o += '</div>';
+      }
+      o += '</section>';
+    });
+
+    o += '</div>';
+    if (ed) o += '<div class="page-end"><span>End of A4 page</span></div>';
+    return o;
+  }
+
+  let printing = false;
+  function render() {
+    const ed = editing && !printing;
+    document.body.classList.toggle('editing', ed);
+    ui('mode-edit').setAttribute('aria-pressed', String(editing));
+    ui('mode-view').setAttribute('aria-pressed', String(!editing));
+    applyPage();
+    sheet.innerHTML = renderSheet(state, ed);
+    checkOverflow();
+  }
+
+  function applyPage() {
+    const p = state.page.padding;
+    sheet.style.setProperty('--pad-t', p.top + 'pt'); sheet.style.setProperty('--pad-r', p.right + 'pt');
+    sheet.style.setProperty('--pad-b', p.bottom + 'pt'); sheet.style.setProperty('--pad-l', p.left + 'pt');
+  }
+  function checkOverflow() {
+    const content = sheet.querySelector('.page-content');
+    if (!content) return;
+    const used = content.getBoundingClientRect().bottom - sheet.getBoundingClientRect().top + state.page.padding.bottom * 96 / 72;
+    const over = used > PAGE_PX + 0.5;
+    sheet.classList.toggle('overflowing', over);
+    ui('warn').classList.toggle('show', over);
+  }
+
+  /* ---------- caret helpers ---------- */
+  function caretOffset(el) {
+    const sel = getSelection();
+    if (!sel.rangeCount) return 0;
+    const r = sel.getRangeAt(0);
+    if (!el.contains(r.startContainer)) return 0;
+    const pre = r.cloneRange(); pre.selectNodeContents(el); pre.setEnd(r.startContainer, r.startOffset);
+    return pre.toString().length;
+  }
+  function focusBind(path, off) {
+    const el = sheet.querySelector(`[data-bind="${path}"]`);
+    if (!el) return;
+    el.focus();
+    const r = document.createRange();
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let left = off == null ? Infinity : off, n, last = null, placed = false;
+    while ((n = w.nextNode())) {
+      last = n;
+      if (left <= n.length) { r.setStart(n, left); placed = true; break; }
+      left -= n.length;
+    }
+    if (!placed) { if (last) r.setStart(last, last.length); else r.selectNodeContents(el); }
+    r.collapse(true);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+
+  /* ---------- editing events ---------- */
+  sheet.addEventListener('input', (e) => {
+    const el = e.target.closest('[data-bind]');
+    if (!el) return;
+    if (!typingBatch) snapshot();
+    clearTimeout(typingBatch); typingBatch = setTimeout(() => (typingBatch = null), 900);
+    if (el.textContent === '') el.innerHTML = '';
+    setPath(state, el.dataset.bind, cleanHtml(el.innerHTML));
+    scheduleSave(); checkOverflow();
+  });
+
+  sheet.addEventListener('paste', (e) => {
+    if (!e.target.closest('[data-bind]')) return;
+    e.preventDefault();
+    const t = (e.clipboardData.getData('text/plain') || '').replace(/\s*\n\s*/g, ' ');
+    document.execCommand('insertText', false, t);
+  });
+
+  const BULLET = /^sections\.(\d+)\.items\.(\d+)\.bullets\.(\d+)\.text$/;
+  const LINE = /^sections\.(\d+)\.lines\.(\d+)\.(bold|text)$/;
+
+  sheet.addEventListener('keydown', (e) => {
+    if (e.target.matches('.contact.is-editable') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault(); openPop(e.target.dataset.path, 'contact', e.target); return;
+    }
+    if (e.target.matches('.logo[data-act]') && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault(); openLogoPop(e.target.dataset.path, e.target); return;
+    }
+    const el = e.target.closest('[data-bind]');
+    if (!el) return;
+    const mod = (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey;
+    if (mod && /^[biu]$/i.test(e.key)) {
+      e.preventDefault();
+      if (e.key.toLowerCase() !== 'u') document.execCommand(e.key.toLowerCase() === 'b' ? 'bold' : 'italic', false, null);
+      return;
+    }
+    const path = el.dataset.bind;
+    const bm = path.match(BULLET);
+    const lm = path.match(LINE);
+    const sel = getSelection();
+    const collapsed = sel.rangeCount && sel.getRangeAt(0).collapsed;
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (bm) {
+        const [s, i, b] = bm.slice(1).map(Number);
+        let before = cleanHtml(el.innerHTML), after = '';
+        const rg = sel.rangeCount ? sel.getRangeAt(0) : null;
+        if (rg && el.contains(rg.startContainer)) {
+          if (!rg.collapsed) rg.deleteContents();
+          const tail = document.createRange();
+          tail.setStart(rg.startContainer, rg.startOffset); tail.setEnd(el, el.childNodes.length);
+          const box = document.createElement('div'); box.appendChild(tail.extractContents());
+          after = cleanHtml(box.innerHTML).replace(/^\s+/, '');
+          before = cleanHtml(el.innerHTML).replace(/\s+$/, '');
+        }
+        commit(() => {
+          const arr = state.sections[s].items[i].bullets;
+          arr[b].text = before;
+          arr.splice(b + 1, 0, newBullet(after));
+        });
+        focusBind(`sections.${s}.items.${i}.bullets.${b + 1}.text`, 0);
+      } else if (lm) {
+        const [s, i] = [Number(lm[1]), Number(lm[2])];
+        commit(() => state.sections[s].lines.splice(i + 1, 0, { bold: '', text: '', url: '' }));
+        focusBind(`sections.${s}.lines.${i + 1}.bold`, 0);
+      } else {
+        el.blur();
+      }
+      return;
+    }
+
+    if (e.key === 'Backspace' && collapsed && caretOffset(el) === 0) {
+      if (bm) {
+        const [s, i, b] = bm.slice(1).map(Number);
+        const arr = state.sections[s].items[i].bullets;
+        if (b > 0) {
+          e.preventDefault();
+          const prev = arr[b - 1].text, cur = arr[b].text;
+          const prevLen = textOf(prev).length;
+          const gap = prevLen && textOf(cur) ? ' ' : '';
+          commit(() => {
+            const a = state.sections[s].items[i].bullets;
+            a[b - 1].text = prev + gap + cur;
+            if (!a[b - 1].url && a[b].url) { a[b - 1].url = a[b].url; a[b - 1].linkLabel = a[b].linkLabel; }
+            a.splice(b, 1);
+          });
+          focusBind(`sections.${s}.items.${i}.bullets.${b - 1}.text`, prevLen + gap.length);
+        } else if (el.textContent === '') {
+          e.preventDefault();
+          commit(() => state.sections[s].items[i].bullets.splice(0, 1));
+          focusBind(`sections.${s}.items.${i}.bullets.0.text`, 0);
+        }
+      } else if (lm && lm[3] === 'bold') {
+        const [s, i] = [Number(lm[1]), Number(lm[2])];
+        const ln = state.sections[s].lines[i];
+        if (!ln.bold && !ln.text && state.sections[s].lines.length > 1) {
+          e.preventDefault();
+          commit(() => state.sections[s].lines.splice(i, 1));
+          focusBind(`sections.${s}.lines.${Math.max(0, i - 1)}.text`, null);
+        }
+      }
+    }
+  });
+
+  // keep the caret in place when a tool button is pressed
+  sheet.addEventListener('mousedown', (e) => { if (e.target.closest('.tools')) e.preventDefault(); });
+
+  sheet.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]');
+    if (btn) { e.preventDefault(); act(btn); return; }
+    if (!editing) return;
+    const a = e.target.closest('a[data-link-path]');
+    if (a) { e.preventDefault(); openPop(a.dataset.linkPath, 'link', a); }
+  });
+
+  const newEntry = () => ({ title: '', org: '', date: '', url: '', linkLabel: '(link)', logo: null, bullets: [newBullet()] });
+  const newLine = () => ({ bold: '', text: '', url: '' });
+
+  function act(btn) {
+    const d = btn.dataset;
+    switch (d.act) {
+      case 'add-contact':
+        openPop(null, 'contact', btn);
+        break;
+      case 'add-item': {
+        const s = Number(d.s); const sec = state.sections[s];
+        if (sec.kind === 'entries') {
+          commit(() => sec.items.push(newEntry()));
+          focusBind(`sections.${s}.items.${sec.items.length - 1}.title`, 0);
+        } else {
+          commit(() => sec.lines.push(newLine()));
+          focusBind(`sections.${s}.lines.${sec.lines.length - 1}.bold`, 0);
+        }
+        break;
+      }
+      case 'add-bullet': {
+        const arr = getPath(state, d.path);
+        commit(() => getPath(state, d.path).push(newBullet()));
+        focusBind(`${d.path}.${arr.length - 1}.text`, 0);
+        break;
+      }
+      case 'move': {
+        const i = Number(d.i); const j = i + Number(d.d);
+        const list = getPath(state, d.list);
+        if (j < 0 || j >= list.length) return;
+        commit(() => { const l = getPath(state, d.list); [l[i], l[j]] = [l[j], l[i]]; });
+        break;
+      }
+      case 'del': {
+        const i = Number(d.i);
+        if (d.list === 'sections') {
+          const t = textOf(state.sections[i].title).trim() || 'Untitled';
+          if (!confirm(`Delete the "${t}" section? (Undo brings it back)`)) return;
+        }
+        commit(() => getPath(state, d.list).splice(i, 1));
+        toast('Deleted · press Undo to bring it back');
+        break;
+      }
+      case 'toggle-logos': {
+        const sec = state.sections[Number(d.s)];
+        const on = !sec.logos;
+        commit(() => { state.sections[Number(d.s)].logos = on; });
+        const missing = on ? sec.items.filter((it) => !(it.logo && it.logo.src)).length : 0;
+        toast(on ? (missing ? `Logos on · ${missing} ${missing === 1 ? 'entry needs' : 'entries need'} an image` : 'Logos on for this section')
+                 : 'Logos off for this section · images are kept');
+        break;
+      }
+      case 'edit-logo':
+        openLogoPop(d.path, btn);
+        break;
+      case 'edit-link':
+        openPop(d.path, d.kind, btn);
+        break;
+    }
+  }
+
+  /* ---------- link popover ---------- */
+  let popCtx = null;
+  function normalizeUrl(v) {
+    v = (v || '').trim();
+    if (!v) return '';
+    if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return v;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'mailto:' + v;
+    if (/^\+?[\d\s()-]{6,}$/.test(v)) return 'tel:' + v.replace(/[\s()-]/g, '');
+    return 'https://' + v.replace(/^\/+/, '');
+  }
+  function openPop(path, kind, anchor) {
+    const isNew = path == null;
+    const obj = isNew ? { label: '', url: '', arrow: true } : getPath(state, path);
+    if (!obj) return;
+    popCtx = { path, kind, isNew };
+    pop.innerHTML =
+      `<div class="pop-title">${isNew ? 'Add a link or contact' : kind === 'contact' ? 'Edit text and address' : 'Link'}</div>` +
+      (kind === 'contact'
+        ? '<label>Display text<input type="text" name="label" autocomplete="off"></label>'
+        : '<label>Link text<input type="text" name="linkLabel" autocomplete="off" placeholder="(link)"></label>') +
+      '<label>Address<input type="text" name="url" autocomplete="off" placeholder="https://…, email or phone number"></label>' +
+      (kind === 'contact' ? '<label class="chk"><input type="checkbox" name="arrow"> Show ↗ arrow after the text</label>' : '') +
+      '<div class="pop-actions"><button type="button" class="btn primary" data-pop="save">Save</button>' +
+      '<button type="button" class="btn" data-pop="cancel">Cancel</button>' +
+      (kind === 'contact'
+        ? (isNew ? '' : '<button type="button" class="btn ghost" data-pop="remove">Delete item</button>')
+        : (obj.url ? '<button type="button" class="btn ghost" data-pop="clear">Remove link</button>' : '')) + '</div>';
+    const f = (n) => pop.querySelector(`[name="${n}"]`);
+    if (kind === 'contact') { f('label').value = obj.label || ''; f('arrow').checked = !!obj.arrow; }
+    else f('linkLabel').value = obj.linkLabel || '(link)';
+    f('url').value = (obj.url || '').replace(/^mailto:/i, '').replace(/^tel:/i, '');
+    placePop(anchor);
+    const first = isNew ? f('label') : f('url');
+    first.focus(); first.select();
+  }
+  function placePop(anchor) {
+    pop.hidden = false;
+    const r = anchor.getBoundingClientRect();
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+    let top = r.bottom + 8;
+    if (top + h > innerHeight - 8) top = Math.max(68, r.top - h - 8);
+    pop.style.left = left + 'px'; pop.style.top = top + 'px';
+  }
+  const pickerOpen = () => !!document.querySelector('#clr-picker.clr-open');
+  function closePop() {
+    if (pickerOpen() && window.Coloris && Coloris.close) Coloris.close();
+    pop.hidden = true; pop.innerHTML = ''; popCtx = null; logoDraft = null;
+  }
+
+  /* ---------- page padding ---------- */
+  let padSnap = false;
+  function openPagePop(anchor) {
+    const p = state.page.padding;
+    const same = p.top === p.right && p.top === p.bottom && p.top === p.left;
+    popCtx = { kind: 'page' }; padSnap = false;
+    const f = (k, label) => `<label>${label}<input type="number" name="${k}" min="0" max="${PAD_MAX}" step="1" inputmode="numeric"><span class="unit">pt</span></label>`;
+    pop.innerHTML =
+      '<div class="pop-title">Page padding</div>' +
+      '<p class="note">In points (1pt = 1px in Figma). The design uses 24.</p>' +
+      '<label class="chk"><input type="checkbox" name="same"> Same on all sides</label>' +
+      '<div class="pad-grid">' + f('top', 'Top') + f('bottom', 'Bottom') + f('left', 'Left') + f('right', 'Right') + '</div>' +
+      '<div class="pop-actions"><button type="button" class="btn primary" data-pop="cancel">Done</button>' +
+      '<button type="button" class="btn ghost" data-pop="pad-reset" style="color:#1f2328">Reset to 24</button></div>';
+    ['top', 'right', 'bottom', 'left'].forEach((k) => { pop.querySelector(`[name="${k}"]`).value = p[k]; });
+    pop.querySelector('[name="same"]').checked = same;
+    placePop(anchor);
+    pop.querySelectorAll('input[type="number"]').forEach((i) => i.addEventListener('focus', () => i.select()));
+    pop.querySelector('[name="top"]').focus();
+  }
+  function setPadding(next) {
+    if (!padSnap) { snapshot(); padSnap = true; }
+    Object.assign(state.page.padding, next);
+    applyPage(); checkOverflow(); scheduleSave();
+    ['top', 'right', 'bottom', 'left'].forEach((k) => {
+      const inp = pop.querySelector(`[name="${k}"]`);
+      if (inp && document.activeElement !== inp) inp.value = state.page.padding[k];
+    });
+  }
+  pop.addEventListener('input', (e) => {
+    if (!popCtx || popCtx.kind !== 'page') return;
+    const k = e.target.name;
+    if (!['top', 'right', 'bottom', 'left'].includes(k) || e.target.value === '') return;
+    const v = Math.min(PAD_MAX, Math.max(0, Math.round(+e.target.value)));
+    if (!Number.isFinite(v)) return;
+    setPadding(pop.querySelector('[name="same"]').checked ? { top: v, right: v, bottom: v, left: v } : { [k]: v });
+  });
+  pop.addEventListener('change', (e) => {
+    if (!popCtx || popCtx.kind !== 'page') return;
+    if (e.target.name === 'same' && e.target.checked) { const v = state.page.padding.top; setPadding({ top: v, right: v, bottom: v, left: v }); }
+    if (['top', 'right', 'bottom', 'left'].includes(e.target.name)) e.target.value = state.page.padding[e.target.name];
+  });
+
+  /* ---------- logo editor ---------- */
+  const SWATCHES = ['#edf7f3', '#e9eff9', '#f1e9f9', '#f2fcea', '#fdf1e7', '#f2f2f2', '#ffffff'];
+  let logoDraft = null;
+  if (window.Coloris) {
+    Coloris({ el: '.logo-color', wrap: false, alpha: false, format: 'hex', theme: 'default', themeMode: 'light', margin: 6, swatches: SWATCHES, focusInput: true });
+  }
+  const loadImg = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const readAs = (file, how) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr[how](file); });
+  const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+  async function readLogo(file) {
+    const isSvg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
+    const isPng = file.type === 'image/png' || /\.png$/i.test(file.name);
+    if (!isSvg && !isPng) throw new Error('Only PNG or SVG files can be used.');
+    if (file.size > 2 * 1024 * 1024) throw new Error('That file is larger than 2 MB.');
+    if (isSvg) {
+      const text = await readAs(file, 'readAsText');
+      if (!/<svg[\s>]/i.test(text)) throw new Error('That SVG file could not be read.');
+      const bytes = new TextEncoder().encode(text);
+      let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return 'data:image/svg+xml;base64,' + btoa(bin);
+    }
+    const url = await readAs(file, 'readAsDataURL');
+    const img = await loadImg(url);
+    const k = Math.min(1, 192 / Math.max(img.naturalWidth, img.naturalHeight));
+    if (k === 1) return url.replace(/^data:[^;]*;/, 'data:image/png;');
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/png');
+  }
+  // A light tint of the logo's main colour, like the backgrounds in the Figma file
+  async function tintFrom(src) {
+    try {
+      const img = await loadImg(src);
+      const c = document.createElement('canvas'); c.width = c.height = 40;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0, 40, 40);
+      const d = g.getImageData(0, 0, 40, 40).data;
+      const buckets = new Map();
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, gg, b, a] = [d[i], d[i + 1], d[i + 2], d[i + 3]];
+        if (a < 128) continue;
+        const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b);
+        if (mn > 235) continue;
+        const sat = mx ? (mx - mn) / mx : 0;
+        const k = `${r >> 5},${gg >> 5},${b >> 5}`;
+        const o = buckets.get(k) || { w: 0, r: 0, g: 0, b: 0 };
+        const w = 0.15 + sat;
+        o.w += w; o.r += r * w; o.g += gg * w; o.b += b * w;
+        buckets.set(k, o);
+      }
+      let best = null; buckets.forEach((o) => { if (!best || o.w > best.w) best = o; });
+      if (!best) return null;
+      // keep the hue, set lightness to 95% like the Figma backgrounds (#edf7f3, #e9eff9, #f1e9f9, #f2fcea)
+      const [r, g2, b2] = [best.r / best.w / 255, best.g / best.w / 255, best.b / best.w / 255];
+      const mx = Math.max(r, g2, b2), mn = Math.min(r, g2, b2), dl = mx - mn;
+      let h = 0;
+      if (dl) h = mx === r ? ((g2 - b2) / dl) % 6 : mx === g2 ? (b2 - r) / dl + 2 : (r - g2) / dl + 4;
+      h = (h * 60 + 360) % 360;
+      const l0 = (mx + mn) / 2, s0 = dl ? dl / (1 - Math.abs(2 * l0 - 1)) : 0;
+      const S = dl < 0.06 ? 0 : Math.min(0.8, Math.max(0.45, s0)), L = 0.95;
+      const C = (1 - Math.abs(2 * L - 1)) * S, X = C * (1 - Math.abs(((h / 60) % 2) - 1)), m = L - C / 2;
+      const [R, G, B] = h < 60 ? [C, X, 0] : h < 120 ? [X, C, 0] : h < 180 ? [0, C, X] : h < 240 ? [0, X, C] : h < 300 ? [X, 0, C] : [C, 0, X];
+      return hex((R + m) * 255, (G + m) * 255, (B + m) * 255);
+    } catch (e) { return null; }
+  }
+  function paintLogoPreview() {
+    const box = pop.querySelector('.logo-preview');
+    if (!box || !logoDraft) return;
+    box.style.backgroundColor = safeColor(logoDraft.color);
+    box.classList.toggle('is-empty', !logoDraft.src);
+    if (logoDraft.src) box.querySelector('img').src = logoDraft.src;
+    pop.querySelector('.color-chip').style.backgroundColor = safeColor(logoDraft.color);
+  }
+  function openLogoPop(path, anchor) {
+    const it = getPath(state, path);
+    if (!it) return;
+    logoDraft = { src: it.logo ? it.logo.src : '', color: it.logo ? safeColor(it.logo.color) : '#f2f2f2', picked: !!it.logo };
+    popCtx = { path, kind: 'logo' };
+    pop.innerHTML =
+      '<div class="pop-title">Logo</div>' +
+      '<div class="logo-edit"><div class="logo logo-preview"><img alt=""></div>' +
+      '<div><button type="button" class="btn" data-pop="upload">' + I.image + (it.logo ? 'Replace image' : 'Upload PNG or SVG') + '</button>' +
+      '<small>Shown at the title\'s height. The image keeps its proportions.</small></div></div>' +
+      '<label>Background color<div class="color-row"><button type="button" class="color-chip" data-pop="pick" aria-label="Open color picker"></button>' +
+      '<input type="text" name="color" class="logo-color" autocomplete="off" spellcheck="false"></div></label>' +
+      '<div class="pop-actions"><button type="button" class="btn primary" data-pop="save-logo">Save</button>' +
+      '<button type="button" class="btn" data-pop="cancel">Cancel</button>' +
+      (it.logo ? '<button type="button" class="btn ghost" data-pop="remove-logo">Remove image</button>' : '') + '</div>' +
+      '<input type="file" name="file" accept=".png,.svg,image/png,image/svg+xml" hidden>';
+    pop.querySelector('[name="color"]').value = logoDraft.color;
+    paintLogoPreview();
+    placePop(anchor);
+    if (!it.logo) pop.querySelector('[data-pop="upload"]').focus();
+  }
+  function saveLogo() {
+    if (!popCtx || !logoDraft) return;
+    if (!logoDraft.src) { toast('Upload a PNG or SVG first'); return; }
+    const { path } = popCtx; const logo = { src: logoDraft.src, color: safeColor(logoDraft.color) };
+    closePop();
+    commit(() => { getPath(state, path).logo = logo; });
+  }
+  pop.addEventListener('change', async (e) => {
+    if (e.target.name !== 'file' || !e.target.files[0] || !logoDraft) return;
+    const file = e.target.files[0]; e.target.value = '';
+    try {
+      logoDraft.src = await readLogo(file);
+      if (!logoDraft.picked) {
+        const t = await tintFrom(logoDraft.src);
+        if (t && logoDraft) { logoDraft.color = t; pop.querySelector('[name="color"]').value = t; }
+      }
+      paintLogoPreview();
+    } catch (err) { alert(err.message || 'That image could not be read.'); }
+  });
+  pop.addEventListener('input', (e) => {
+    if (e.target.name !== 'color' || !logoDraft) return;
+    const v = e.target.value.trim();
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v)) { logoDraft.color = v; logoDraft.picked = true; paintLogoPreview(); }
+  });
+  function savePop(clear) {
+    if (!popCtx) return;
+    const { path, kind, isNew } = popCtx;
+    const f = (n) => pop.querySelector(`[name="${n}"]`);
+    const url = clear ? '' : normalizeUrl(f('url').value);
+    const label = kind === 'contact' ? (f('label').value.trim() || f('url').value.trim()) : null;
+    const arrow = kind === 'contact' ? f('arrow').checked : null;
+    const linkLabel = kind !== 'contact' ? (f('linkLabel').value.trim() || '(link)') : null;
+    closePop();
+    if (isNew) {
+      if (!label && !url) return;
+      commit(() => state.contacts.push({ label, url, arrow }));
+      toast('Added');
+      return;
+    }
+    commit(() => {
+      const o = getPath(state, path);
+      o.url = url;
+      if (kind === 'contact') { o.label = label; o.arrow = arrow; } else o.linkLabel = linkLabel;
+    });
+  }
+  pop.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-pop]');
+    if (!b) return;
+    if (b.dataset.pop === 'pad-reset') { setPadding({ top: 24, right: 24, bottom: 24, left: 24 }); pop.querySelectorAll('input[type="number"]').forEach((i) => { i.value = 24; }); pop.querySelector('[name="same"]').checked = true; return; }
+    if (b.dataset.pop === 'upload') { pop.querySelector('[name="file"]').click(); return; }
+    if (b.dataset.pop === 'pick') { const c = pop.querySelector('[name="color"]'); c.focus(); c.click(); return; }
+    if (b.dataset.pop === 'save-logo') { saveLogo(); return; }
+    if (b.dataset.pop === 'remove-logo') {
+      const { path } = popCtx; closePop();
+      commit(() => { getPath(state, path).logo = null; });
+      toast('Logo removed · press Undo to bring it back');
+      return;
+    }
+    if (b.dataset.pop === 'save') savePop(false);
+    else if (b.dataset.pop === 'clear') savePop(true);
+    else if (b.dataset.pop === 'remove') {
+      const i = Number(popCtx.path.split('.')[1]);
+      closePop();
+      commit(() => state.contacts.splice(i, 1));
+      toast('Deleted · press Undo to bring it back');
+    }
+    else closePop();
+  });
+  pop.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('input[type="number"]')) { e.preventDefault(); closePop(); return; }
+    if (e.key === 'Enter' && e.target.matches('input[type="text"]')) {
+      e.preventDefault();
+      if (popCtx && popCtx.kind === 'logo') { if (pickerOpen() && window.Coloris && Coloris.close) Coloris.close(); saveLogo(); } else savePop(false);
+    }
+    if (e.key === 'Escape' && !pickerOpen()) closePop();
+  });
+  document.addEventListener('mousedown', (e) => {
+    if (!pop.hidden && !pop.contains(e.target) && !e.target.closest('[data-act="edit-link"], [data-act="edit-logo"], [data-act="add-contact"], a[data-link-path], #clr-picker, [data-ui="page"]')) closePop();
+    document.querySelectorAll('details.menu[open]').forEach((m) => { if (!m.contains(e.target)) m.open = false; });
+  });
+
+  /* ---------- app bar ---------- */
+  function toast(t) {
+    toastEl.textContent = t; toastEl.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+  function setMode(ed) {
+    editing = ed;
+    try { localStorage.setItem(MODE_KEY, ed ? 'edit' : 'view'); } catch (e) { /* ignore */ }
+    closePop(); render();
+  }
+  function download(name, text, type) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function buildHtml() {
+    save();
+    const root = document.documentElement.cloneNode(true);
+    const ws = { active: vix.active, versions: vix.versions.map((v) => ({ id: v.id, name: v.name, data: v.id === vix.active ? state : loadVersion(v.id) })) };
+    root.querySelector('#resume-data').textContent = '\n' + JSON.stringify(ws, null, 1).replace(/</g, '\\u003c') + '\n';
+    root.querySelector('#vlist').innerHTML = '';
+    root.querySelector('#sheet').innerHTML = renderSheet(state, false);
+    root.querySelector('#sheet').classList.remove('overflowing');
+    root.querySelector('body').removeAttribute('class');
+    const p = root.querySelector('#pop'); p.setAttribute('hidden', ''); p.innerHTML = '';
+    root.querySelectorAll('#clr-picker, .clr-picker').forEach((n) => n.remove());
+    root.querySelector('#toast').className = 'toast'; root.querySelector('#toast').textContent = '';
+    root.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
+    return '<!DOCTYPE html>\n' + root.outerHTML + '\n';
+  }
+  async function saveHtml() {
+    const html = buildHtml();
+    if (window.showSaveFilePicker) {
+      try {
+        const h = await window.showSaveFilePicker({ suggestedName: 'resume.html', types: [{ description: 'HTML', accept: { 'text/html': ['.html'] } }] });
+        const w = await h.createWritable(); await w.write(html); await w.close();
+        toast('HTML file saved'); return;
+      } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    download('resume.html', html, 'text/html');
+    toast('resume.html downloaded');
+  }
+
+  document.querySelectorAll('.appbar, .toolbar').forEach((bar) => bar.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ui]');
+    if (!b) return;
+    const m = b.closest('details.menu'); if (m && b.tagName === 'BUTTON') m.open = false;
+    switch (b.dataset.ui) {
+      case 'mode-edit': setMode(true); break;
+      case 'mode-view': setMode(false); break;
+      case 'undo': undo(); break;
+      case 'versions': setSidebar(!sidebarOn); break;
+      case 'page':
+        if (popCtx && popCtx.kind === 'page') closePop(); else { closePop(); openPagePop(b); }
+        break;
+      case 'print':
+        if (document.activeElement) document.activeElement.blur();
+        closePop(); window.print(); break;
+      case 'add-sec-entries':
+        commit(() => state.sections.push({ kind: 'entries', title: 'New Section', logos: false, items: [newEntry()] }));
+        focusBind(`sections.${state.sections.length - 1}.title`, null);
+        sheet.querySelector(`[data-bind="sections.${state.sections.length - 1}.title"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        break;
+      case 'add-sec-lines':
+        commit(() => state.sections.push({ kind: 'lines', title: 'New Section', sep: ' ', lines: [newLine()] }));
+        focusBind(`sections.${state.sections.length - 1}.title`, null);
+        sheet.querySelector(`[data-bind="sections.${state.sections.length - 1}.title"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        break;
+      case 'save-html': saveHtml(); break;
+      case 'export-json':
+        save();
+        download(`resume-${(curV().name || 'version').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'version'}.json`, JSON.stringify(state, null, 2), 'application/json');
+        break;
+      case 'import-json': ui('import-file').click(); break;
+      case 'reset':
+        if (!fileCopy(vix.active)) { alert(`“${curV().name}” was created after this file was saved, so the file has no copy of it to go back to.`); return; }
+        if (!confirm(`Revert “${curV().name}” to the copy stored in this file? Undo can bring your changes back.`)) return;
+        commit(() => { state = clone(fileCopy(vix.active)); });
+        toast('Reverted to the file’s copy');
+        break;
+    }
+  }));
+  ui('import-file').addEventListener('change', async (e) => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file) return;
+    try {
+      const s = JSON.parse(await file.text());
+      if (!valid(s)) throw new Error('shape');
+      normalize(s);
+      if (addVersion(s, file.name.replace(/\.json$/i, '').replace(/^resume-/, '') || 'Imported', vix.active)) toast('Imported as a new version');
+    } catch (err) { alert('This is not a valid resume JSON file.'); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !e.target.closest('[contenteditable], input, textarea')) {
+      e.preventDefault(); undo();
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'p') {
+      if (document.activeElement) document.activeElement.blur();
+      closePop();
+    }
+  });
+  // Print always uses the clean preview markup (real links in the PDF, no editor styling)
+  addEventListener('beforeprint', () => {
+    if (document.activeElement) document.activeElement.blur();
+    closePop(); printing = true; render();
+  });
+  addEventListener('afterprint', () => { printing = false; render(); });
+  addEventListener('resize', checkOverflow);
+  if (document.fonts) document.fonts.ready.then(checkOverflow);
+
+  if (PUBLIC) {
+    document.body.classList.add('public');
+    // Narrow screens: shrink the A4 sheet to fit instead of scrolling sideways
+    const fit = () => { sheet.style.zoom = Math.min(1, (innerWidth - 32) / (595 * 96 / 72)); };
+    fit(); addEventListener('resize', fit);
+  } else {
+    setSidebar(sidebarOn);
+  }
+  render(); renderVersions();
+})();
+</script>
+
+
+
+</body></html>
