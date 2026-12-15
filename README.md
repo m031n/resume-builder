@@ -7,9 +7,9 @@ A one-page A4 resume, built as a single self-contained HTML file.
 
 ## Editing
 
-The page doubles as a small resume editor. The editor appears when the file is opened locally
-(`file://` or `localhost`), or on any address with `?edit` added, for example `https://<user>.github.io/<repo>/?edit`.
-Visitors to the published site see the resume only. Add `?public` to a local address to preview what visitors see.
+The [Vercel site](https://morabti-resume.vercel.app/) opens with **Preview** selected. Choose **Edit** in the toolbar to edit the resume.
+The editor is also available locally (`file://` or `localhost`) and on other hosts with `?edit` in the address.
+Add `?public` to show the resume and PDF download link without the toolbar.
 
 To serve it locally:
 

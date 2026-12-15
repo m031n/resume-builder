@@ -695,10 +695,12 @@
   const curV = () => vix.versions.find((x) => x.id === vix.active);
   function saveIndex() { try { localStorage.setItem(VKEY, JSON.stringify(vix)); } catch (e) { /* ignore */ } }
   let state = loadVersion(vix.active);
-  // The editor runs locally (or with ?edit in the address); a published copy shows the resume only
   const QS = new URLSearchParams(location.search);
-  const PUBLIC = QS.has('public') || !(location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /\.(localhost|test)$/.test(location.hostname) || QS.has('edit'));
-  let editing = !PUBLIC && (() => { try { return localStorage.getItem(MODE_KEY) !== 'view'; } catch (e) { return true; } })();
+  const isLocal = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /\.(localhost|test)$/.test(location.hostname);
+  const editRequested = QS.has('edit');
+  const opensInPreview = location.hostname === 'morabti-resume.vercel.app' && !editRequested;
+  const PUBLIC = QS.has('public') || !(isLocal || editRequested || opensInPreview);
+  let editing = !PUBLIC && !opensInPreview && (() => { try { return localStorage.getItem(MODE_KEY) !== 'view'; } catch (e) { return true; } })();
 
   const getPath = (obj, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
   function setPath(obj, path, val) {
