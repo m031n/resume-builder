@@ -721,6 +721,11 @@
     renderVersions();
   }
   const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 350); };
+  const flushSave = () => { if (saveTimer !== null) save(); };
+  addEventListener('pagehide', flushSave);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') flushSave();
+  });
   let statusTimer = null;
   function setStatus(t) {
     const el = ui('status'); el.textContent = t; el.style.opacity = 1;

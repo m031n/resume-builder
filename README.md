@@ -7,7 +7,7 @@ A one-page A4 resume, built as a single self-contained HTML file.
 
 ## Editing
 
-The [Vercel site](https://morabti-resume.vercel.app/) opens with **Preview** selected. Choose **Edit** in the toolbar to edit the resume.
+Sign in to the [private Vercel site](https://morabti-resume.vercel.app/) with your Vercel account. It opens with **Preview** selected. Choose **Edit** in the toolbar to edit the resume.
 The editor is also available locally (`file://` or `localhost`) and on other hosts with `?edit` in the address.
 Add `?public` to show the resume and PDF download link without the toolbar.
 
@@ -24,8 +24,7 @@ Then open <http://localhost:8765/>.
 - **Versions** (left sidebar): keep several tailored copies of the resume.
 - **Page**: page padding.
 
-Edits are kept in the browser. To store them in the file, use **File → Save HTML file**
-and save over `index.html`, then commit. Print / PDF uses the clean layout.
+Edits are saved automatically in the current browser profile for the address you use. For a portable backup, use **File → Export JSON** or **File → Save HTML file**. An exported HTML file includes the saved resume versions and should be treated as private. Print / PDF uses the clean layout.
 
 ## Publishing with GitHub Pages
 
