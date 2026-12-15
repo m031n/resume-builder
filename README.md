@@ -1,13 +1,13 @@
 # Resume
 
-A one-page A4 resume, built as a single self-contained HTML file.
+A browser-based editor for a one-page A4 resume.
 
 - **View:** open `index.html`, or publish the folder with GitHub Pages.
 - **PDF:** `Resume.pdf`, also linked from the page.
 
 ## Editing
 
-Sign in to the [private Vercel site](https://morabti-resume.vercel.app/) with your Vercel account. It opens with **Preview** selected. Choose **Edit** in the toolbar to edit the resume.
+Sign in to [Resume Builder](https://morabti-resume.vercel.app/) with your Vercel account to open your private workspace. It opens with **Preview** selected. Choose **Edit** in the toolbar to edit the resume.
 The editor is also available locally (`file://` or `localhost`) and on other hosts with `?edit` in the address.
 Add `?public` to show the resume and PDF download link without the toolbar.
 
@@ -24,7 +24,15 @@ Then open <http://localhost:8765/>.
 - **Versions** (left sidebar): keep several tailored copies of the resume.
 - **Page**: page padding.
 
-Edits are saved automatically in the current browser profile for the address you use. For a portable backup, use **File → Export JSON** or **File → Save HTML file**. An exported HTML file includes the saved resume versions and should be treated as private. Print / PDF uses the clean layout.
+The Vercel app saves resume versions and their logos to your account. Local copies save in the current browser profile. For a portable backup, use **File → Export JSON** or **File → Save HTML file**. The HTML export includes every version and works open locally. Print / PDF uses the clean layout.
+
+## Deploying the account-based editor
+
+- Register a Vercel App with the `openid` scope, the `none` client authentication method, and `https://morabti-resume.vercel.app/api/callback` as its callback URL. Set the project variable `VERCEL_APP_CLIENT_ID` to its client ID.
+- Set `RESUME_SESSION_SECRET` to a random base64url-encoded value of at least 32 bytes. Keep it in Vercel project settings.
+- Connect a private Vercel Blob store to the production project. Use the store's `BLOB_READ_WRITE_TOKEN` or the `BLOB_STORE_ID` provided by its OIDC connection.
+- Optionally set `RESUME_LEGACY_OWNER` to the original owner's Vercel user ID. That account can recover data saved by the earlier browser-only editor at the same address.
+- After verifying production sign-in and private storage, use Standard Protection at the deployment level so visitors can reach the app's sign-in page at the production domain.
 
 ## Publishing with GitHub Pages
 

@@ -4,12 +4,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Resume Builder</title>
 <meta name="description" content="A one-page A4 resume.">
+<script>
+  if (location.hostname === 'morabti-resume.vercel.app') document.documentElement.classList.add('cloud-opening');
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&amp;family=Mozilla+Text:wght@700&amp;display=swap" rel="stylesheet">
 <!-- Color picker: Coloris by mdbassit (MIT) — https://github.com/mdbassit/Coloris -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@v0.26.0/dist/coloris.min.css">
-<script src="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@v0.26.0/dist/coloris.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@v0.26.0/dist/coloris.min.css" integrity="sha384-DY3umZptOgjUNshBFbvu1+3RVFPoD1/CgGcc1yyJ77/aFOJ7jtN4BORnz/D/xF0n" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/gh/mdbassit/Coloris@v0.26.0/dist/coloris.min.js" integrity="sha384-qkId6iUiLamC8qvg7EE9Uhn3JCoMyharXzERkg4vNYxJxzlDzh+Kpsm2j+VKqkWt" crossorigin="anonymous"></script>
 <style>
   /* ============================================================
      Resume sheet — mirrors Figma frame "A4 - 2" (595 × 842).
@@ -223,6 +226,18 @@
   .appbar > * { flex-shrink: 0; }
   .appbar > .hint, .appbar > .spacer { flex-shrink: 1; }
   body:not(.editing) .edit-only { display: none !important; }
+  [data-ui][hidden] { display: none !important; }
+
+  .cloud-access { display: none; }
+  html.cloud-opening body { min-width: 0; }
+  html.cloud-opening body > :not(.cloud-access) { display: none !important; }
+  html.cloud-opening .cloud-access {
+    display: grid; min-height: 100dvh; place-items: center; padding: 24px; font: 400 14px/1.5 var(--ui);
+  }
+  .cloud-access > div { width: min(100%, 400px); padding: 28px; border: 1px solid #e3e5e8; border-radius: 12px; background: #fff; }
+  .cloud-access h1 { margin-bottom: 8px; font-size: 24px; }
+  .cloud-access p { margin-bottom: 18px; color: #57606a; }
+  .cloud-access [hidden] { display: none; }
 
   /* Link popover */
   .pop {
@@ -293,6 +308,14 @@
 </head>
 <body>
 
+<section class="cloud-access" aria-label="Resume Builder sign-in">
+  <div>
+    <h1>Resume Builder</h1>
+    <p id="cloud-message" role="status">Opening your workspace…</p>
+    <a class="btn primary" id="cloud-login" href="/api/login" hidden>Sign in with Vercel</a>
+    <button class="btn" id="cloud-retry" type="button" hidden>Try again</button>
+  </div>
+</section>
 <div class="appbar" role="toolbar" aria-label="Resume manager tools">
   <button type="button" class="btn vtoggle" data-ui="versions" title="Show or hide versions" aria-pressed="true">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"></path><path d="M9 4v16"></path></svg><span id="vlabel">Main</span></button>
@@ -311,6 +334,8 @@
       <hr>
       <button type="button" data-ui="export-json">Export JSON<small>Back up the resume content</small></button>
       <button type="button" data-ui="import-json">Import JSON<small>Adds the backup as a new version</small></button>
+      <button type="button" data-ui="import-browser" hidden>Import previous browser versions</button>
+      <button type="button" data-ui="sign-out" hidden>Sign out</button>
       <hr>
       <button type="button" class="danger" data-ui="reset">Revert this version<small>Back to the copy stored in this file</small></button>
     </div>
@@ -588,7 +613,7 @@
 </script>
 
 <script>
-(() => {
+(async () => {
   'use strict';
   const KEY = 'moein-resume-manager:v1';
   const MODE_KEY = 'moein-resume-manager:mode';
@@ -599,8 +624,38 @@
   const pop = document.getElementById('pop');
   const toastEl = document.getElementById('toast');
   const ui = (name) => document.querySelector(`[data-ui="${name}"]`);
+  const isCloudSite = location.hostname === 'morabti-resume.vercel.app';
+  let cloud = null;
+  if (isCloudSite) {
+    const message = document.getElementById('cloud-message');
+    try {
+      const { connectWorkspace } = await import('/workspace-client.js');
+      const status = ui('status');
+      status.textContent = 'Saved to your account';
+      cloud = await connectWorkspace((text) => { status.textContent = text; status.style.opacity = 1; });
+      if (!cloud) {
+        message.textContent = new URLSearchParams(location.search).has('signin')
+          ? 'Sign-in did not finish. Please try again.' : 'Sign in to open your private resume workspace.';
+        document.getElementById('cloud-login').hidden = false;
+        return;
+      }
+    } catch {
+      message.textContent = 'Your workspace is temporarily unavailable.';
+      const retry = document.getElementById('cloud-retry');
+      retry.hidden = false;
+      retry.addEventListener('click', () => location.reload());
+      return;
+    }
+  }
   const VKEY = 'moein-resume-manager:versions';
   const SB_KEY = 'moein-resume-manager:sidebar';
+  const browserStore = {
+    getItem: (key) => localStorage.getItem(key),
+    setItem: (key, value) => localStorage.setItem(key, value),
+    removeItem: (key) => localStorage.removeItem(key),
+  };
+  const memory = new Map();
+  const store = cloud ? { getItem: (key) => memory.get(key), setItem: (key, value) => memory.set(key, value), removeItem: (key) => memory.delete(key) } : browserStore;
   // The embedded data is either one resume (older files) or { active, versions: [{ id, name, data }] }
   const FILE = (() => {
     const raw = JSON.parse(document.getElementById('resume-data').textContent);
@@ -667,19 +722,19 @@
   /* ---------- versions ---------- */
   const dataKey = (id) => (id === 'main' ? KEY : `${KEY}:${id}`);
   const fileCopy = (id) => { const v = FILE.versions.find((x) => x.id === id); return v ? v.data : null; };
-  function readLocal(id) {
-    try { const raw = localStorage.getItem(dataKey(id)); if (raw) { const s = JSON.parse(raw); if (valid(s)) return s; } } catch (e) { /* storage unavailable */ }
+  function readLocal(id, storage = store) {
+    try { const raw = storage.getItem(dataKey(id)); if (raw) { const s = JSON.parse(raw); if (valid(s)) return s; } } catch (e) { /* storage unavailable */ }
     return null;
   }
   // Newest wins: this browser's copy, or the one stored in the file
   function loadVersion(id) {
     const loc = readLocal(id), f = fileCopy(id);
-    if (loc && (!f || (loc.savedAt || 0) >= (f.savedAt || 0))) return normalize(loc);
+    if (loc && (cloud || !f || (loc.savedAt || 0) >= (f.savedAt || 0))) return normalize(loc);
     return clone(f || DEFAULT);
   }
-  function loadIndex() {
+  function loadIndex(storage = store) {
     let v = null;
-    try { v = JSON.parse(localStorage.getItem(VKEY)); } catch (e) { /* storage unavailable */ }
+    try { v = JSON.parse(storage.getItem(VKEY)); } catch (e) { /* storage unavailable */ }
     if (!v || !Array.isArray(v.versions)) v = { active: FILE.active, versions: [], deleted: [] };
     v.deleted = Array.isArray(v.deleted) ? v.deleted : [];
     v.versions = v.versions.filter((x) => x && typeof x.id === 'string');
@@ -691,14 +746,34 @@
     if (!v.versions.some((x) => x.id === v.active)) v.active = v.versions[0].id;
     return v;
   }
+  function previousBrowserWorkspace() {
+    const index = loadIndex(browserStore);
+    const versions = index.versions.map(({ id, name }) => ({ id, name, data: readLocal(id, browserStore) || fileCopy(id) })).filter((version) => version.data);
+    if (!versions.some(({ id }) => readLocal(id, browserStore))) return null;
+    return { active: versions.some(({ id }) => id === index.active) ? index.active : versions[0].id, versions };
+  }
+  const previous = cloud?.importLegacy ? previousBrowserWorkspace() : null;
+  const initialWorkspace = cloud?.snapshot || previous;
+  if (initialWorkspace) {
+    const versions = initialWorkspace.versions.map(({ id, name, data }) => {
+      store.setItem(dataKey(id), JSON.stringify(data));
+      return { id, name, updated: data.savedAt || 0 };
+    });
+    const deleted = FILE.versions.filter((item) => !versions.some(({ id }) => id === item.id)).map(({ id }) => id);
+    store.setItem(VKEY, JSON.stringify({ active: initialWorkspace.active, versions, deleted }));
+  }
   const vix = loadIndex();
   const curV = () => vix.versions.find((x) => x.id === vix.active);
-  function saveIndex() { try { localStorage.setItem(VKEY, JSON.stringify(vix)); } catch (e) { /* ignore */ } }
+  const workspaceSnapshot = () => ({ active: vix.active, versions: vix.versions.map(({ id, name }) => ({ id, name, data: loadVersion(id) })) });
+  function saveIndex() {
+    try { store.setItem(VKEY, JSON.stringify(vix)); } catch (e) { /* ignore */ }
+    if (cloud) cloud.save(workspaceSnapshot());
+  }
   let state = loadVersion(vix.active);
   const QS = new URLSearchParams(location.search);
   const isLocal = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || /\.(localhost|test)$/.test(location.hostname);
   const editRequested = QS.has('edit');
-  const opensInPreview = location.hostname === 'morabti-resume.vercel.app' && !editRequested;
+  const opensInPreview = isCloudSite && !editRequested;
   const PUBLIC = QS.has('public') || !(isLocal || editRequested || opensInPreview);
   let editing = !PUBLIC && !opensInPreview && (() => { try { return localStorage.getItem(MODE_KEY) !== 'view'; } catch (e) { return true; } })();
 
@@ -713,15 +788,18 @@
     clearTimeout(saveTimer); saveTimer = null;
     state.savedAt = Date.now();
     try {
-      localStorage.setItem(dataKey(vix.active), JSON.stringify(state));
+      store.setItem(dataKey(vix.active), JSON.stringify(state));
       const v = curV(); if (v) v.updated = state.savedAt;
       saveIndex();
-      setStatus('Saved');
+      if (!cloud) setStatus('Saved');
     } catch (e) { setStatus('Autosave unavailable'); }
     renderVersions();
   }
   const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 350); };
-  const flushSave = () => { if (saveTimer !== null) save(); };
+  const flushSave = () => {
+    if (saveTimer !== null) save();
+    if (cloud) cloud.flush(true);
+  };
   addEventListener('pagehide', flushSave);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') flushSave();
@@ -797,7 +875,7 @@
   function addVersion(data, name, afterId) {
     const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     data = clone(data); data.savedAt = Date.now();
-    try { localStorage.setItem(dataKey(id), JSON.stringify(data)); } catch (e) { alert('There is no room left in this browser’s storage for another version.'); return null; }
+    try { store.setItem(dataKey(id), JSON.stringify(data)); } catch (e) { alert('There is no room left in this browser’s storage for another version.'); return null; }
     const at = vix.versions.findIndex((v) => v.id === afterId);
     vix.versions.splice(at < 0 ? vix.versions.length : at + 1, 0, { id, name: uniqueName(name), updated: data.savedAt });
     saveIndex(); switchVersion(id);
@@ -818,7 +896,7 @@
     vix.versions.splice(vix.versions.indexOf(v), 1);
     if (!vix.deleted.includes(id)) vix.deleted.push(id);
     delete histories[id];
-    try { localStorage.removeItem(dataKey(id)); } catch (e) { /* ignore */ }
+    try { store.removeItem(dataKey(id)); } catch (e) { /* ignore */ }
     saveIndex(); renderVersions();
     toast(`Deleted “${v.name}”`);
   }
@@ -1521,7 +1599,7 @@
   function buildHtml() {
     save();
     const root = document.documentElement.cloneNode(true);
-    const ws = { active: vix.active, versions: vix.versions.map((v) => ({ id: v.id, name: v.name, data: v.id === vix.active ? state : loadVersion(v.id) })) };
+    const ws = workspaceSnapshot();
     root.querySelector('#resume-data').textContent = '\n' + JSON.stringify(ws, null, 1).replace(/</g, '\\u003c') + '\n';
     root.querySelector('#vlist').innerHTML = '';
     root.querySelector('#sheet').innerHTML = renderSheet(state, false);
@@ -1530,6 +1608,8 @@
     const p = root.querySelector('#pop'); p.setAttribute('hidden', ''); p.innerHTML = '';
     root.querySelectorAll('#clr-picker, .clr-picker').forEach((n) => n.remove());
     root.querySelector('#toast').className = 'toast'; root.querySelector('#toast').textContent = '';
+    root.querySelector('[data-ui="sign-out"]').hidden = true;
+    root.querySelector('[data-ui="import-browser"]').hidden = true;
     root.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
     return '<!DOCTYPE html>\n' + root.outerHTML + '\n';
   }
@@ -1577,6 +1657,18 @@
         download(`resume-${(curV().name || 'version').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'version'}.json`, JSON.stringify(state, null, 2), 'application/json');
         break;
       case 'import-json': ui('import-file').click(); break;
+      case 'import-browser':
+        if (previous && confirm('Copy the previous browser versions into this account?')) {
+          previous.versions.forEach(({ data, name }) => addVersion(data, name, vix.active));
+          ui('import-browser').hidden = true;
+        }
+        break;
+      case 'sign-out':
+        if (cloud) {
+          if (saveTimer !== null) save();
+          cloud.logout().catch(() => setStatus('Could not sign out. Try again.'));
+        }
+        break;
       case 'reset':
         if (!fileCopy(vix.active)) { alert(`“${curV().name}” was created after this file was saved, so the file has no copy of it to go back to.`); return; }
         if (!confirm(`Revert “${curV().name}” to the copy stored in this file? Undo can bring your changes back.`)) return;
@@ -1622,6 +1714,13 @@
     setSidebar(sidebarOn);
   }
   render(); renderVersions();
+  if (cloud) {
+    ui('sign-out').hidden = false;
+    ui('import-browser').hidden = !previous || JSON.stringify(cloud.snapshot) === JSON.stringify(previous) || !cloud.snapshot;
+    if (previous && !cloud.snapshot) saveIndex();
+    addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
+    document.documentElement.classList.remove('cloud-opening');
+  }
 })();
 </script>
 

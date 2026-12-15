@@ -1,0 +1,14 @@
+{
+  "name": "resume-builder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/blob": "2.9.0",
+    "jose": "6.3.1",
+    "openid-client": "6.9.1"
+  }
+}
