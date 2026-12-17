@@ -336,13 +336,13 @@
       <button type="button" data-ui="export-json">Export JSON<small>Back up the resume content</small></button>
       <button type="button" data-ui="import-json">Import JSON<small>Adds the backup as a new version</small></button>
       <button type="button" data-ui="import-browser" hidden>Import previous browser versions</button>
-      <button type="button" data-ui="sign-out" hidden>Sign out</button>
       <hr>
       <button type="button" class="danger" data-ui="reset">Revert this version<small>Back to the copy stored in this file</small></button>
     </div>
   </details>
   <button type="button" class="btn primary" data-ui="print">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"></path><path d="M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4"></path><path d="M7 13h10v8H7z"></path></svg>Print / PDF</button>
+  <button type="button" class="btn" data-ui="sign-out" hidden>Sign out</button>
   <input type="file" accept="application/json,.json" data-ui="import-file" hidden="">
 </div>
 
@@ -1673,7 +1673,10 @@
       case 'sign-out':
         if (cloud) {
           if (saveTimer !== null) save();
-          cloud.logout().catch(() => setStatus('Could not sign out. Try again.'));
+          b.disabled = true;
+          cloud.logout()
+            .catch(() => setStatus('Could not sign out. Try again.'))
+            .finally(() => { b.disabled = false; });
         }
         break;
       case 'reset':
