@@ -28,7 +28,7 @@ The Vercel app saves resume versions and their logos to your account. Local copi
 
 ## Deploying the account-based editor
 
-- Register a Vercel App with the `openid` scope, the `none` client authentication method, and `https://morabti-resume.vercel.app/api/callback` as its callback URL. Set the project variable `VERCEL_APP_CLIENT_ID` to its client ID.
+- Vercel discovers the app's client metadata at `/oauth-client.json`. To use a client registered in the Vercel dashboard, set `VERCEL_APP_CLIENT_ID` and configure the `openid` scope, the `none` client authentication method, and `https://morabti-resume.vercel.app/api/callback`.
 - Set `RESUME_SESSION_SECRET` to a random base64url-encoded value of at least 32 bytes. Keep it in Vercel project settings.
 - Connect a private Vercel Blob store to the production project. Use the store's `BLOB_READ_WRITE_TOKEN` or the `BLOB_STORE_ID` provided by its OIDC connection.
 - Optionally set `RESUME_LEGACY_OWNER` to the original owner's Vercel user ID. That account can recover data saved by the earlier browser-only editor at the same address.

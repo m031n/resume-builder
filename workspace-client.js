@@ -21,10 +21,22 @@ export async function connectWorkspace(status) {
 
   const { account, revision: openedRevision, workspace, importLegacy } = await response.json();
   const accountHeader = { 'X-Resume-Account': account };
-  const draftKey = `resume-builder:draft:${account}`;
-  let draft;
-  try { draft = JSON.parse(localStorage.getItem(draftKey)); } catch { /* Local storage may be unavailable. */ }
-  const snapshot = draft?.workspace ? (draft.revision === openedRevision ? draft.workspace : recoverDraft(workspace, draft.workspace)) : workspace;
+  const draftPrefix = `resume-builder:draft:${account}`;
+  const draftKey = `${draftPrefix}:${crypto.randomUUID()}`;
+  const drafts = new Map();
+  let snapshot = workspace;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key !== draftPrefix && !key?.startsWith(`${draftPrefix}:`)) continue;
+      const raw = localStorage.getItem(key);
+      let draft;
+      try { draft = JSON.parse(raw); } catch { continue; }
+      if (!Array.isArray(draft?.workspace?.versions)) continue;
+      snapshot = !drafts.size && draft.revision === openedRevision ? draft.workspace : recoverDraft(snapshot, draft.workspace);
+      drafts.set(key, raw);
+    }
+  } catch { /* Local storage may be unavailable. */ }
   let revision = openedRevision;
   let pending = null;
   let inFlight = null;
@@ -53,7 +65,9 @@ export async function connectWorkspace(status) {
       if (result.status === 413) { status('Workspace is too large. Export a backup or remove a version.'); return false; }
       if (result.status === 401 || result.status === 409) { status('Session changed. Sign in again to recover your edits.'); return false; }
       if (!result.ok) throw new Error('Save failed');
-      revision = (await result.json()).revision;
+      const saved = await result.json();
+      if (typeof saved.revision !== 'string') throw new Error('Missing save revision');
+      revision = saved.revision;
     } catch {
       status('Cloud save pending. Reconnect or export a backup.');
       return false;
@@ -63,7 +77,11 @@ export async function connectWorkspace(status) {
       pending = null;
       try {
         if (JSON.parse(localStorage.getItem(draftKey))?.id === change.id) localStorage.removeItem(draftKey);
+        for (const [key, raw] of drafts) {
+          if (localStorage.getItem(key) === raw) localStorage.removeItem(key);
+        }
       } catch { /* The server has saved the workspace. */ }
+      drafts.clear();
       status('Saved to your account');
     } else {
       rememberDraft();
@@ -88,6 +106,6 @@ export async function connectWorkspace(status) {
   }
 
   addEventListener('online', () => flush());
-  if (draft?.workspace) save(snapshot);
+  if (drafts.size) save(snapshot);
   return { snapshot, importLegacy, save, flush, logout };
 }

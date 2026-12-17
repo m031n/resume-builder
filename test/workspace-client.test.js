@@ -19,6 +19,7 @@ test('a saved workspace opens in a fresh browser and a stale draft can be recove
   });
   globalThis.addEventListener = () => {};
   globalThis.localStorage = {
+    get length() { return local.size; }, key: (index) => [...local.keys()][index],
     getItem: (key) => local.get(key), setItem: (key, value) => local.set(key, value), removeItem: (key) => local.delete(key),
   };
   const status = (text) => statuses.push(text);
@@ -44,4 +45,33 @@ test('a saved workspace opens in a fresh browser and a stale draft can be recove
   assert.equal(reopened.snapshot.versions[0].data.name, 'Newer edit from a second browser');
   assert.equal(reopened.snapshot.versions[1].data.name, 'First browser draft');
   assert.equal(await reopened.flush(), true);
+});
+
+test('sign-out waits for edits to reach the server before a new session opens', async (t) => {
+  let signedIn = true;
+  let workspace = null;
+  const operations = [];
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    if (!signedIn) return new Response(null, { status: 401 });
+    const method = options.method ?? 'GET';
+    operations.push(method);
+    if (method === 'PUT') {
+      workspace = JSON.parse(options.body);
+      return Response.json({ revision: 'r1' });
+    }
+    if (method === 'DELETE') {
+      signedIn = false;
+      return new Response(null, { status: 204 });
+    }
+    return Response.json({ account: 'returning-user', revision: workspace ? 'r1' : 'r0', workspace });
+  });
+  globalThis.location = { replace: () => {} };
+  const firstSession = await connectWorkspace(() => {});
+  firstSession.save(resume('Last edit before sign-out'));
+  await firstSession.logout();
+  assert.deepEqual(operations, ['GET', 'PUT', 'DELETE']);
+  assert.equal(await connectWorkspace(() => {}), null);
+  signedIn = true;
+  const secondSession = await connectWorkspace(() => {});
+  assert.deepEqual(secondSession.snapshot, resume('Last edit before sign-out'));
 });

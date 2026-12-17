@@ -1,0 +1,10 @@
+{
+  "client_id": "https://morabti-resume.vercel.app/oauth-client.json",
+  "client_name": "Resume Builder",
+  "client_uri": "https://morabti-resume.vercel.app/",
+  "redirect_uris": ["https://morabti-resume.vercel.app/api/callback"],
+  "grant_types": ["authorization_code"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "scope": "openid"
+}
