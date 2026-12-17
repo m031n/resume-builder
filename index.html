@@ -795,7 +795,7 @@
     } catch (e) { setStatus('Autosave unavailable'); }
     renderVersions();
   }
-  const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, 350); };
+  const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(save, cloud ? 200 : 350); };
   const flushSave = () => {
     if (saveTimer !== null) save();
     if (cloud) cloud.flush(true);

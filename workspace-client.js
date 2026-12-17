@@ -1,4 +1,6 @@
 const endpoint = '/api/workspace';
+const saveDelay = 200;
+const saveTimeout = 8_000;
 const retryDelays = [2_000, 5_000, 15_000, 30_000];
 
 function recoverDraft(remote, draft) {
@@ -56,7 +58,7 @@ export async function connectWorkspace(status) {
     rememberDraft();
     status('Saving…');
     clearTimeout(timer);
-    timer = setTimeout(flush, 950);
+    timer = setTimeout(flush, saveDelay);
   }
 
   function retrySave() {
@@ -75,6 +77,7 @@ export async function connectWorkspace(status) {
       const body = JSON.stringify(change.workspace);
       const result = await fetch(endpoint, {
         method: 'PUT', headers: { ...accountHeader, 'Content-Type': 'application/json', 'If-Match': revision },
+        signal: AbortSignal.timeout(saveTimeout),
         body, keepalive: keepalive && new Blob([body]).size < 60_000,
       });
       if (result.status === 412) { status('Workspace changed elsewhere. Reload to recover your edits.'); return false; }

@@ -47,8 +47,13 @@ export function workspaceHandler(open, write) {
       try { workspace = JSON.parse(raw); } catch { return json({ error: 'invalid_workspace' }, 400); }
       if (!validWorkspace(workspace)) return json({ error: 'invalid_workspace' }, 400);
       const nextRevision = await write(account, revision, workspace);
-      if (!nextRevision) return json({ error: 'workspace_changed' }, 412);
-      return json({ revision: nextRevision });
+      if (nextRevision) return json({ revision: nextRevision });
+      // The preceding save may have succeeded before its response timed out.
+      const current = await open(account);
+      if (JSON.stringify(current.workspace) === JSON.stringify(workspace)) {
+        return json({ revision: current.revision });
+      }
+      return json({ error: 'workspace_changed' }, 412);
     } catch (error) {
       console.error('Resume workspace storage failed', error.name);
       return json({ error: 'storage_unavailable' }, 503);

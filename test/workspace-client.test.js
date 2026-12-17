@@ -87,6 +87,7 @@ test('a temporary storage failure retries the account save while the browser sta
     }
     assert.equal(options.headers['X-Resume-Account'], 'retrying-user');
     assert.equal(options.headers['If-Match'], 'r0');
+    assert.ok(options.signal instanceof AbortSignal);
     if (++attempts === 1) return new Response(null, { status: 503 });
     savedWorkspace = JSON.parse(options.body);
     return Response.json({ revision: 'r1' });
@@ -94,7 +95,10 @@ test('a temporary storage failure retries the account save while the browser sta
   const statuses = [];
   const editor = await connectWorkspace((status) => statuses.push(status));
   editor.save(resume('Recover after temporary outage'));
-  assert.equal(await editor.flush(), false);
+  t.mock.timers.tick(250);
+  await new Promise(setImmediate);
+  assert.equal(attempts, 1);
+  assert.match(statuses.at(-1), /Retrying/);
   assert.equal(savedWorkspace, null);
   t.mock.timers.tick(2_000);
   await new Promise(setImmediate);

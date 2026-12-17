@@ -51,6 +51,9 @@ test('users get isolated workspaces and stale writes cannot replace newer edits'
   assert.equal(second.importLegacy, false);
   assert.notEqual(first.account, second.account);
   assert.equal((await request(owner, { method: 'PUT', revision: first.revision, body: resume('Owner') })).status, 200);
+  const repeated = await request(owner, { method: 'PUT', revision: first.revision, body: resume('Owner') });
+  assert.equal(repeated.status, 200);
+  assert.deepEqual(await repeated.json(), { revision: 'r1' });
   assert.equal((await request(owner, { method: 'PUT', revision: first.revision, body: resume('Older tab') })).status, 412);
   assert.equal((await request(guest, { forAccount: owner, method: 'PUT', revision: 'r1', body: resume('Wrong account') })).status, 409);
   assert.equal((await request(guest, { method: 'PUT', revision: second.revision, body: resume('Guest') })).status, 200);
