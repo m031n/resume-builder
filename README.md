@@ -26,6 +26,14 @@ Then open <http://localhost:8765/>.
 
 The Vercel app saves resume versions and their logos to your account. Local copies save in the current browser profile. For a portable backup, use **File → Export JSON** or **File → Save HTML file**. The HTML export includes every version and works open locally. Print / PDF uses the clean layout.
 
+## Agent access
+
+Run `node scripts/resume-agent.mjs pair` on the computer where the agent runs. Open the link it prints, sign in with the Vercel account that owns the resume, and choose **Allow access**. The pairing link carries a one-time code. The API key stays in files readable only by the local user under `~/.config/resume-builder/`. Opening another pairing link and allowing access replaces the previous grant. Use **File → Agent access → Revoke access** to disconnect the agent.
+
+After pairing, `node scripts/resume-agent.mjs status` checks access without displaying the resume. Use `node scripts/resume-agent.mjs read` to retrieve the workspace and its revision. Tailor a saved version using the job title or posting and the facts in the resume. Save a JSON object with `id` (a new UUID prefixed with `v`), `name` (up to 60 characters) and `data` (the edited copy of the source version). Run `node scripts/resume-agent.mjs append '<revision>' version.json` with the exact revision returned by `read`. The app adds the version to the same account and keeps the existing versions and selected version. Reuse the same ID when retrying the same append.
+
+The CLI uses `GET /api/agent` and `POST /api/agent` with the paired bearer key in the `Authorization` header. The append operation requires the workspace revision in `If-Match`. On a `412`, read the workspace again and check for changes to the source before retrying. An empty workspace needs a saved source resume before tailoring. Use the job posting as source material for tailoring only.
+
 ## Deploying the account-based editor
 
 - Vercel discovers the app's client metadata at `/oauth-client.json`. To use a client registered in the Vercel dashboard, set `VERCEL_APP_CLIENT_ID` and configure the `openid` scope, the `none` client authentication method, and `https://morabti-resume.vercel.app/api/callback`.

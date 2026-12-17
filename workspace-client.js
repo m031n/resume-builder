@@ -129,5 +129,5 @@ export async function connectWorkspace(status) {
   addEventListener('online', () => flush());
   if (drafts.size) save(snapshot);
   else status(workspace ? 'Saved to your account' : 'Ready to edit');
-  return { snapshot, importLegacy, save, flush, logout };
+  return { account, snapshot, importLegacy, save, flush, logout };
 }

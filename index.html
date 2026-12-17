@@ -237,6 +237,15 @@
   .cloud-access > div { width: min(100%, 400px); padding: 28px; border: 1px solid #e3e5e8; border-radius: 12px; background: #fff; }
   .cloud-access h1 { margin-bottom: 8px; font-size: 24px; }
   .cloud-access p { margin-bottom: 18px; color: #57606a; }
+  #agent-access {
+    width: min(420px, calc(100vw - 32px)); padding: 24px; border: 1px solid #e3e5e8;
+    border-radius: 12px; color: #1f2328; font: 400 14px/1.5 var(--ui);
+  }
+  #agent-access::backdrop { background: rgb(0 0 0 / 35%); }
+  #agent-access h2 { margin: 0 0 8px; font-size: 18px; }
+  #agent-access p { margin: 0 0 14px; }
+  #agent-access form { display: flex; flex-wrap: wrap; gap: 8px; }
+  #agent-access [hidden] { display: none; }
   .cloud-access [hidden] { display: none; }
 
   /* Link popover */
@@ -336,6 +345,7 @@
       <button type="button" data-ui="export-json">Export JSON<small>Back up the resume content</small></button>
       <button type="button" data-ui="import-json">Import JSON<small>Adds the backup as a new version</small></button>
       <button type="button" data-ui="import-browser" hidden>Import previous browser versions</button>
+      <button type="button" data-ui="agent-access" hidden>Agent access</button>
       <hr>
       <button type="button" class="danger" data-ui="reset">Revert this version<small>Back to the copy stored in this file</small></button>
     </div>
@@ -375,6 +385,16 @@
 </div>
 
 <div class="pop" id="pop" hidden="" role="dialog" aria-label="Edit link"></div>
+<dialog id="agent-access" aria-labelledby="agent-access-title">
+  <h2 id="agent-access-title">Agent access</h2>
+  <p>An approved agent can read your saved resumes and add new versions.</p>
+  <p role="status"></p>
+  <form method="dialog">
+    <button class="btn" autofocus>Close</button>
+    <button type="button" class="btn primary" data-agent="allow" hidden>Allow access</button>
+    <button type="button" class="btn" data-agent="revoke" hidden>Revoke access</button>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <nav class="public-bar" aria-label="Resume actions">
   <a href="Resume.pdf" download="">
@@ -627,10 +647,15 @@
   const ui = (name) => document.querySelector(`[data-ui="${name}"]`);
   const isCloudSite = location.hostname === 'morabti-resume.vercel.app';
   let cloud = null;
+  let initializeAgentAccess;
+  let openAgentAccess;
   if (isCloudSite) {
     const message = document.getElementById('cloud-message');
     try {
-      const { connectWorkspace } = await import('/workspace-client.js');
+      const [{ connectWorkspace }, { connectAgentAccess, pendingAgentPairing }] = await Promise.all([
+        import('/workspace-client.js'), import('/agent-client.js'),
+      ]);
+      const pairing = pendingAgentPairing();
       const status = ui('status');
       cloud = await connectWorkspace((text) => { status.textContent = text; status.style.opacity = 1; });
       if (!cloud) {
@@ -639,6 +664,7 @@
         document.getElementById('cloud-login').hidden = false;
         return;
       }
+      initializeAgentAccess = () => connectAgentAccess(cloud.account, pairing);
     } catch {
       message.textContent = 'Your workspace is temporarily unavailable.';
       const retry = document.getElementById('cloud-retry');
@@ -1611,6 +1637,8 @@
     root.querySelector('[data-ui="sign-out"]').hidden = true;
     root.querySelector('[data-ui="cloud-save"]').hidden = true;
     root.querySelector('[data-ui="import-browser"]').hidden = true;
+    root.querySelector('[data-ui="agent-access"]').hidden = true;
+    root.querySelector('#agent-access').removeAttribute('open');
     root.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
     return '<!DOCTYPE html>\n' + root.outerHTML + '\n';
   }
@@ -1658,6 +1686,7 @@
         download(`resume-${(curV().name || 'version').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'version'}.json`, JSON.stringify(state, null, 2), 'application/json');
         break;
       case 'import-json': ui('import-file').click(); break;
+      case 'agent-access': openAgentAccess?.(); break;
       case 'cloud-save':
         if (cloud) {
           if (saveTimer !== null) save();
@@ -1727,10 +1756,12 @@
   if (cloud) {
     ui('sign-out').hidden = false;
     ui('cloud-save').hidden = false;
+    ui('agent-access').hidden = false;
     ui('import-browser').hidden = !previous || JSON.stringify(cloud.snapshot) === JSON.stringify(previous) || !cloud.snapshot;
     if (previous && !cloud.snapshot) saveIndex();
     addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });
     document.documentElement.classList.remove('cloud-opening');
+    openAgentAccess = initializeAgentAccess();
   }
 })();
 </script>
