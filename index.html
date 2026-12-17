@@ -326,11 +326,12 @@
   </div>
   <span class="spacer"></span>
   <span class="warn" data-ui="warn">Content is longer than one A4 page</span>
-  <span class="status" data-ui="status" style="opacity: 1;">Saved</span>
+  <span class="status" data-ui="status" role="status" style="opacity: 1;"></span>
   <details class="menu">
     <summary class="btn">File</summary>
     <div class="menu-panel" style="left:auto;right:0">
       <button type="button" data-ui="save-html">Save HTML file<small>An updated copy of this file with all changes</small></button>
+      <button type="button" data-ui="cloud-save" hidden>Save to account</button>
       <hr>
       <button type="button" data-ui="export-json">Export JSON<small>Back up the resume content</small></button>
       <button type="button" data-ui="import-json">Import JSON<small>Adds the backup as a new version</small></button>
@@ -631,7 +632,6 @@
     try {
       const { connectWorkspace } = await import('/workspace-client.js');
       const status = ui('status');
-      status.textContent = 'Saved to your account';
       cloud = await connectWorkspace((text) => { status.textContent = text; status.style.opacity = 1; });
       if (!cloud) {
         message.textContent = new URLSearchParams(location.search).has('signin')
@@ -1609,6 +1609,7 @@
     root.querySelectorAll('#clr-picker, .clr-picker').forEach((n) => n.remove());
     root.querySelector('#toast').className = 'toast'; root.querySelector('#toast').textContent = '';
     root.querySelector('[data-ui="sign-out"]').hidden = true;
+    root.querySelector('[data-ui="cloud-save"]').hidden = true;
     root.querySelector('[data-ui="import-browser"]').hidden = true;
     root.querySelectorAll('details[open]').forEach((d) => d.removeAttribute('open'));
     return '<!DOCTYPE html>\n' + root.outerHTML + '\n';
@@ -1657,6 +1658,12 @@
         download(`resume-${(curV().name || 'version').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'version'}.json`, JSON.stringify(state, null, 2), 'application/json');
         break;
       case 'import-json': ui('import-file').click(); break;
+      case 'cloud-save':
+        if (cloud) {
+          if (saveTimer !== null) save();
+          cloud.flush();
+        }
+        break;
       case 'import-browser':
         if (previous && confirm('Copy the previous browser versions into this account?')) {
           previous.versions.forEach(({ data, name }) => addVersion(data, name, vix.active));
@@ -1716,6 +1723,7 @@
   render(); renderVersions();
   if (cloud) {
     ui('sign-out').hidden = false;
+    ui('cloud-save').hidden = false;
     ui('import-browser').hidden = !previous || JSON.stringify(cloud.snapshot) === JSON.stringify(previous) || !cloud.snapshot;
     if (previous && !cloud.snapshot) saveIndex();
     addEventListener('pageshow', (event) => { if (event.persisted) location.reload(); });

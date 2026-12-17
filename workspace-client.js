@@ -1,4 +1,5 @@
 const endpoint = '/api/workspace';
+const retryDelays = [2_000, 5_000, 15_000, 30_000];
 
 function recoverDraft(remote, draft) {
   if (!remote || JSON.stringify(remote) === JSON.stringify(draft)) return draft;
@@ -20,6 +21,8 @@ export async function connectWorkspace(status) {
   if (!response.ok) throw new Error('Workspace unavailable');
 
   const { account, revision: openedRevision, workspace, importLegacy } = await response.json();
+  if (typeof account !== 'string' || !account ||
+      typeof openedRevision !== 'string' || !openedRevision) throw new Error('Invalid workspace response');
   const accountHeader = { 'X-Resume-Account': account };
   const draftPrefix = `resume-builder:draft:${account}`;
   const draftKey = `${draftPrefix}:${crypto.randomUUID()}`;
@@ -41,6 +44,7 @@ export async function connectWorkspace(status) {
   let pending = null;
   let inFlight = null;
   let timer;
+  let retries = 0;
 
   function rememberDraft() {
     try { localStorage.setItem(draftKey, JSON.stringify({ ...pending, revision })); } catch { /* The cloud write can still succeed. */ }
@@ -48,10 +52,22 @@ export async function connectWorkspace(status) {
 
   function save(next) {
     pending = { id: crypto.randomUUID(), workspace: next };
+    retries = 0;
     rememberDraft();
     status('Saving…');
     clearTimeout(timer);
     timer = setTimeout(flush, 950);
+  }
+
+  function retrySave() {
+    const delay = retryDelays[retries++];
+    if (delay === undefined) {
+      status('Cloud save pending. Use File → Save to account to retry.');
+      return;
+    }
+    status('Cloud save pending. Retrying…');
+    clearTimeout(timer);
+    timer = setTimeout(flush, delay);
   }
 
   async function send(change, keepalive) {
@@ -64,15 +80,17 @@ export async function connectWorkspace(status) {
       if (result.status === 412) { status('Workspace changed elsewhere. Reload to recover your edits.'); return false; }
       if (result.status === 413) { status('Workspace is too large. Export a backup or remove a version.'); return false; }
       if (result.status === 401 || result.status === 409) { status('Session changed. Sign in again to recover your edits.'); return false; }
-      if (!result.ok) throw new Error('Save failed');
+      if (result.status === 429 || result.status >= 500) throw new Error('Temporary save failure');
+      if (!result.ok) { status('Cloud save failed. Export a backup.'); return false; }
       const saved = await result.json();
       if (typeof saved.revision !== 'string') throw new Error('Missing save revision');
       revision = saved.revision;
     } catch {
-      status('Cloud save pending. Reconnect or export a backup.');
+      retrySave();
       return false;
     }
 
+    retries = 0;
     if (pending === change) {
       pending = null;
       try {
@@ -107,5 +125,6 @@ export async function connectWorkspace(status) {
 
   addEventListener('online', () => flush());
   if (drafts.size) save(snapshot);
+  else status(workspace ? 'Saved to your account' : 'Ready to edit');
   return { snapshot, importLegacy, save, flush, logout };
 }

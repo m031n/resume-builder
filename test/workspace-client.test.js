@@ -75,3 +75,30 @@ test('sign-out waits for edits to reach the server before a new session opens', 
   const secondSession = await connectWorkspace(() => {});
   assert.deepEqual(secondSession.snapshot, resume('Last edit before sign-out'));
 });
+
+test('a temporary storage failure retries the account save while the browser stays online', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  globalThis.addEventListener = () => {};
+  let savedWorkspace = null;
+  let attempts = 0;
+  t.mock.method(globalThis, 'fetch', async (_, options) => {
+    if (options.method !== 'PUT') {
+      return Response.json({ account: 'retrying-user', revision: 'r0', workspace: savedWorkspace });
+    }
+    assert.equal(options.headers['X-Resume-Account'], 'retrying-user');
+    assert.equal(options.headers['If-Match'], 'r0');
+    if (++attempts === 1) return new Response(null, { status: 503 });
+    savedWorkspace = JSON.parse(options.body);
+    return Response.json({ revision: 'r1' });
+  });
+  const statuses = [];
+  const editor = await connectWorkspace((status) => statuses.push(status));
+  editor.save(resume('Recover after temporary outage'));
+  assert.equal(await editor.flush(), false);
+  assert.equal(savedWorkspace, null);
+  t.mock.timers.tick(2_000);
+  await new Promise(setImmediate);
+  assert.deepEqual(savedWorkspace, resume('Recover after temporary outage'));
+  assert.equal(statuses.at(-1), 'Saved to your account');
+  assert.deepEqual((await connectWorkspace(() => {})).snapshot, savedWorkspace);
+});
